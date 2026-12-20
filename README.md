@@ -9,8 +9,8 @@ one owner per real player, fixed 16-man squads, and official FPL points all seas
 - **Backend** — **Supabase** (Postgres, Auth, Realtime). No servers to run: every
   rule lives in the database as a `SECURITY DEFINER` function, and RLS blocks
   direct writes so the client can't cheat.
-- **Data** — the official public **FPL API**, pulled by a **GitHub Actions cron**
-  every 20 minutes. No key, no scraping, and it keeps the real FPL player ids.
+- **Data** — the official public **FPL API**, pulled by **GitHub Actions** —
+  every 3 minutes while matches are on. No key, no scraping, and it keeps the real FPL player ids.
 
 ---
 
@@ -58,9 +58,16 @@ Push the repo to GitHub, then add three **repository secrets**
 - `SUPABASE_URL`
 - `SUPABASE_SERVICE_ROLE_KEY`
 
-`.github/workflows/sync-fpl.yml` then runs every 20 minutes: live gameweek
+`.github/workflows/sync-fpl.yml` then keeps the data fresh: live gameweek
 points, kickoff times (which drive player locking), and a weekly full refresh
 that picks up new signings and previous-season totals.
+
+GitHub's cron is best-effort — a "20 minute" schedule on a quiet repository
+really starts every few hours — so the schedule only *starts* the sync. Once
+running it stays up while a match is within twelve hours, pulling every 3
+minutes in play and every 20 before kickoff, and dispatches its own successor
+if the job's time runs out first. To force a refresh, run the workflow by hand
+from the **Actions** tab.
 
 > The sync lives on GitHub Actions rather than Vercel Cron because the Hobby
 > plan only runs cron once a day, which is too slow for live scoring.
@@ -150,7 +157,7 @@ an invalid state.
 ```
 supabase/          schema, RLS, game logic, triggers   ← the actual backend
 scripts/sync-fpl.mjs   official FPL API → Supabase
-.github/workflows/ the 20-minute data cron
+.github/workflows/ the data sync, deploy, keepalive
 src/routes/        one file per screen
 src/lib/           supabase client, typed API, formatting, auth + toasts
 src/styles/        the whole design system, one file

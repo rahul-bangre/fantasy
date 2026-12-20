@@ -11,17 +11,26 @@
  *                                        # live points for recent gameweeks
  *   node scripts/sync-fpl.mjs --full     # + every gameweek's points, backfilled
  *   node scripts/sync-fpl.mjs --history  # + previous-season totals (slow, weekly)
+ *   node scripts/sync-fpl.mjs --watch    # keep syncing while matches are on or
+ *                                        # near: every 3 minutes in play, every
+ *                                        # 20 before kickoff. Exits when nothing
+ *                                        # is due, or when SYNC_BUDGET_MINUTES
+ *                                        # (default 300) runs out.
  *
  * Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
  */
 
+import { appendFileSync } from 'node:fs'
 import { createClient } from '@supabase/supabase-js'
+import { nextSyncDelay, IDLE_EVERY } from './sync-schedule.mjs'
 
 const API = 'https://fantasy.premierleague.com/api'
 const POSITIONS = { 1: 'GK', 2: 'DEF', 3: 'MID', 4: 'FWD' }
 
 const FULL = process.argv.includes('--full')
 const HISTORY = process.argv.includes('--history')
+const WATCH = process.argv.includes('--watch')
+const BUDGET_MS = Number(process.env.SYNC_BUDGET_MINUTES ?? 300) * 60_000
 
 const url = process.env.SUPABASE_URL
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -59,53 +68,67 @@ async function upsert (table, rows, onConflict) {
 
 // --------------------------------------------------------------------------
 
-async function main () {
-  log('Fetching bootstrap-static…')
-  const boot = await get('/bootstrap-static/')
+// What the last bootstrap told us, so the quick passes in between can skip it.
+let boot = null
+let players = []
+let liveIds = new Set()
+let bootAt = 0
 
-  // `code` is the Premier League's own club id, which is what its image CDN
-  // keys badges on — distinct from the FPL team id we use as our key.
-  await upsert('epl_teams', boot.teams.map(t => ({
-    id: t.id, name: t.name, short_name: t.short_name, code: t.code
-  })), 'id')
+/**
+ * One sync. A `light` pass reuses the last bootstrap (clubs, the player pool,
+ * gameweek flags — 800 rows that barely move) and pulls only what changes
+ * during a match: fixtures and live points.
+ */
+async function syncOnce ({ light = false } = {}) {
+  if (!light || !boot) {
+    log('Fetching bootstrap-static…')
+    boot = await get('/bootstrap-static/')
 
-  await upsert('gameweeks', boot.events.map(e => ({
-    id: e.id,
-    name: e.name,
-    deadline: e.deadline_time,
-    is_current: e.is_current,
-    is_next: e.is_next,
-    finished: e.finished,
-    data_checked: e.data_checked
-  })), 'id')
+    // `code` is the Premier League's own club id, which is what its image CDN
+    // keys badges on — distinct from the FPL team id we use as our key.
+    await upsert('epl_teams', boot.teams.map(t => ({
+      id: t.id, name: t.name, short_name: t.short_name, code: t.code
+    })), 'id')
 
-  // element_type 5+ are the "manager" elements FPL added for its own chips.
-  // This game only fields footballers.
-  const players = boot.elements.filter(e => POSITIONS[e.element_type])
+    await upsert('gameweeks', boot.events.map(e => ({
+      id: e.id,
+      name: e.name,
+      deadline: e.deadline_time,
+      is_current: e.is_current,
+      is_next: e.is_next,
+      finished: e.finished,
+      data_checked: e.data_checked
+    })), 'id')
 
-  await upsert('epl_players', players.map(e => ({
-    id: e.id,
-    code: e.code,
-    first_name: e.first_name,
-    second_name: e.second_name,
-    web_name: e.web_name,
-    team_id: e.team,
-    position: POSITIONS[e.element_type],
-    current_season_points: e.total_points ?? 0,
-    status: e.status,
-    news: e.news ?? '',
-    active: true,
-    updated_at: new Date().toISOString()
-  })), 'id')
+    // element_type 5+ are the "manager" elements FPL added for its own chips.
+    // This game only fields footballers.
+    players = boot.elements.filter(e => POSITIONS[e.element_type])
 
-  // Anyone who has left the league stops appearing as a free agent, but stays
-  // in the table so historical rosters and scores still resolve.
-  const liveIds = new Set(players.map(p => p.id))
-  const { data: known } = await db.from('epl_players').select('id').eq('active', true)
-  const gone = (known ?? []).map(r => r.id).filter(id => !liveIds.has(id))
-  if (gone.length) {
-    await db.from('epl_players').update({ active: false }).in('id', gone)
-    log(`  deactivated ${gone.length} departed players`)
+    await upsert('epl_players', players.map(e => ({
+      id: e.id,
+      code: e.code,
+      first_name: e.first_name,
+      second_name: e.second_name,
+      web_name: e.web_name,
+      team_id: e.team,
+      position: POSITIONS[e.element_type],
+      current_season_points: e.total_points ?? 0,
+      status: e.status,
+      news: e.news ?? '',
+      active: true,
+      updated_at: new Date().toISOString()
+    })), 'id')
+
+    // Anyone who has left the league stops appearing as a free agent, but stays
+    // in the table so historical rosters and scores still resolve.
+    liveIds = new Set(players.map(p => p.id))
+    const { data: known } = await db.from('epl_players').select('id').eq('active', true)
+    const gone = (known ?? []).map(r => r.id).filter(id => !liveIds.has(id))
+    if (gone.length) {
+      await db.from('epl_players').update({ active: false }).in('id', gone)
+      log(`  deactivated ${gone.length} departed players`)
+    }
+    bootAt = Date.now()
   }
 
   log('Fetching fixtures…')
@@ -158,7 +181,7 @@ async function main () {
   }
 
   // ---- previous-season totals (draft rankings) -----------------------------
-  if (HISTORY) await syncHistory(players)
+  if (HISTORY && !light) await syncHistory(players)
 
   // ---- let Postgres do the rest -------------------------------------------
   log('Refreshing lineups…')
@@ -170,6 +193,46 @@ async function main () {
   if (r2.error) throw new Error(`recompute_scores: ${r2.error.message}`)
 
   log('Done.')
+  return fixtures
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+
+/** Tell the workflow whether a successor should pick up where this one stops. */
+function setOutput (name, value) {
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `${name}=${value}\n`)
+}
+
+async function main () {
+  const deadline = Date.now() + BUDGET_MS
+  let fixtures = await syncOnce()
+  if (!WATCH) return
+
+  let failures = 0
+  for (;;) {
+    const delay = failures ? 60_000 : nextSyncDelay(fixtures, Date.now())
+    if (delay === null) {
+      log('No match within reach — stopping; the schedule takes it from here.')
+      setOutput('handoff', 'false')
+      return
+    }
+    if (Date.now() + delay > deadline) {
+      log('Out of time with football still to come — handing off.')
+      setOutput('handoff', 'true')
+      return
+    }
+    log(`Next sync in ${Math.round(delay / 1000)}s`)
+    await sleep(delay)
+    try {
+      // The full pass still happens on its old twenty-minute rhythm.
+      fixtures = await syncOnce({ light: Date.now() - bootAt < IDLE_EVERY - 30_000 })
+      failures = 0
+    } catch (err) {
+      // One bad response shouldn't end a matchday's worth of syncing.
+      console.error(err)
+      if (++failures >= 5) throw new Error('Five syncs in a row failed — giving up.')
+    }
+  }
 }
 
 /**
