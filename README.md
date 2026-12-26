@@ -27,7 +27,7 @@ then open **SQL Editor** and run every file in `supabase/` **in numeric order**:
 | `supabase/02_rls.sql` | row-level security — read policies only, no write policies |
 | `supabase/03_functions.sql` | the game itself: draft, locking, scoring, trades |
 | `supabase/04_triggers_and_realtime.sql` | signup hook, realtime publication, grants |
-| `supabase/05…21_*.sql` | later features, each one safe to re-run: badges, async drafts, chat, table predictions, the free agent feed, the points breakdown, automatic substitutions, the flex squad slot, signings that land next gameweek, per-gameweek form, free formations, the rule that a gameweek keeps the substitutions it was played under, and lineup changes after a mid-week signing |
+| `supabase/05…21_*.sql` | later features, each one safe to re-run: badges, async drafts, chat, table predictions, the free agent feed, the points breakdown, automatic substitutions, the flex squad slot, signings that land next gameweek, per-gameweek form, free formations, the rule that a gameweek keeps the substitutions it was played under, and which gameweek a signing or lineup change belongs to |
 
 Every file is idempotent, and a later file supersedes anything it redefines — so
 after pulling new code, run the ones you haven't run yet.
