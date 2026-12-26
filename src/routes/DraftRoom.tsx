@@ -3,7 +3,7 @@ import * as api from '../lib/api'
 import { supabase } from '../lib/supabase'
 import { useToast } from '../lib/toast'
 import { useLeague } from '../components/LeagueLayout'
-import { Crest, Eyebrow, IconStar, Loading, Notice, PlayerPortrait, PosChip, SearchField, Segmented, Sheet } from '../components/ui'
+import { Eyebrow, IconStar, Kit, Loading, Notice, PlayerPortrait, PosChip, SearchField, Segmented, Sheet } from '../components/ui'
 import SquadPitch from '../components/SquadPitch'
 import DraftBoard from '../components/DraftBoard'
 import { useCrests } from '../lib/images'
@@ -291,7 +291,7 @@ export default function DraftRoom () {
               )}
             </div>
 
-            <div style={{ textAlign: 'right' }} hidden={isAsync}>
+            <div style={{ textAlign: 'right', marginLeft: 'auto' }} hidden={isAsync}>
               {/* Test hook: the clock and the pick counter are the two things a
                   UI run has to read, and both were being matched by class until
                   a restyle moved those classes elsewhere. */}
@@ -314,7 +314,7 @@ export default function DraftRoom () {
 
         {isCommissioner && !complete && (
           <div className="row gap-8 wrap mt-24"
-            style={{ borderTop: '1px solid rgba(255,255,255,.12)', paddingTop: 16 }}>
+            style={{ borderTop: '1px solid var(--rule-2)', paddingTop: 16 }}>
             {isAsync ? (
               // Without a clock nobody is forced to pick, so the commissioner
               // needs a way to move a draft that has stalled on one person.
@@ -371,9 +371,9 @@ export default function DraftRoom () {
 
             {players === null ? <Loading /> : (
               <>
-                <div className="thead mt-16" style={{ paddingLeft: 34 }}>
+                <div className="thead mt-16" style={{ paddingLeft: 54 }}>
                   <span className="grow">Player</span>
-                  <span style={{ width: 62 }}>Next</span>
+                  <span className="only-wide" style={{ width: 62 }}>Next</span>
                   <span style={{ width: 42, textAlign: 'right' }}>Last</span>
                   {seasonUnderway && <span style={{ width: 42, textAlign: 'right' }}>This</span>}
                 </div>
@@ -395,13 +395,20 @@ export default function DraftRoom () {
                         <button className={`list-row ${capped ? 'is-disabled' : ''}`}
                           disabled={!myTurn || capped || busy}
                           onClick={() => setConfirming(p)}>
-                          <Crest code={crests.teamCode.get(p.team_id ?? -1)} alt={p.club ?? ''} />
-                          <PosChip pos={p.position} />
+                          <Kit code={crests.teamCode.get(p.team_id ?? -1)} gk={p.position === 'GK'} size={34} />
                           <span className="grow" style={{ minWidth: 0 }}>
                             <span className="name truncate" style={{ display: 'block' }}>{p.web_name}</span>
-                            <span className="club">{p.club_short ?? '—'}</span>
+                            <span className="tiny muted truncate" style={{ display: 'block' }}>
+                              {p.position}
+                              <span className="only-wide"> · {p.club_short ?? '—'}</span>
+                              {crests.nextFixture.has(p.team_id ?? -1) && (
+                                <span className="only-phone">
+                                  {' '}· next {fixtureLabel(crests.nextFixture.get(p.team_id ?? -1))}
+                                </span>
+                              )}
+                            </span>
                           </span>
-                          <span className="fixture" style={{ width: 62 }}>
+                          <span className="fixture only-wide" style={{ width: 62 }}>
                             {fixtureLabel(crests.nextFixture.get(p.team_id ?? -1))}
                           </span>
                           <span className="num small" style={{ width: 42, textAlign: 'right' }}>
@@ -433,7 +440,7 @@ export default function DraftRoom () {
           </section>
 
           {/* ---- your squad, as a shape -------------------------------- */}
-          <section>
+          <section className="draft-squad">
             <Eyebrow>Your squad · {myTotal} of 16</Eyebrow>
             <SquadPitch players={mySquad} />
             <div className="row gap-6 wrap mt-12" style={{ marginTop: 12 }}>

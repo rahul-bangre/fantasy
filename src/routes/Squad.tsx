@@ -4,7 +4,7 @@ import * as api from '../lib/api'
 import { useDragSwap } from '../lib/drag'
 import { useToast } from '../lib/toast'
 import { useLeague } from '../components/LeagueLayout'
-import { Crest, Eyebrow, GwStepper, IconChevron, IconLock, Loading, Notice, PageHead, Sheet } from '../components/ui'
+import { Eyebrow, GwStepper, IconChevron, IconLock, Kit, Loading, Notice, PageHead, Sheet } from '../components/ui'
 import SquadPitch from '../components/SquadPitch'
 import PlayerSheet from '../components/PlayerSheet'
 import { useCrests } from '../lib/images'
@@ -40,6 +40,18 @@ export default function Squad () {
   // decides whether a substitution may change the formation or only fill a
   // like-for-like slot. See 19_flex_formations.sql.
   const [frozen, setFrozen] = useState(false)
+
+  // Where this team sits in the league. A nicety beside the squad, so a failure
+  // here just leaves the line out.
+  const place = useMemo(() => {
+    const mine = standings.find(s => s.member_id === viewing.id)
+    if (!mine) return null
+    const rank = standings.filter(s => s.total_points > mine.total_points).length + 1
+    const level = standings.some(s => s !== mine && s.total_points === mine.total_points)
+    const gap = standings[0].total_points - mine.total_points
+    const at = `${level ? 'Level ' : ''}${ordinal(rank)}`
+    return gap > 0 ? `${at}, ${gap} behind the leader` : `${at} in the league`
+  }, [standings, viewing.id])
 
   const load = useCallback(async () => {
     // ensure_lineup is idempotent; calling it here means a squad always has a
@@ -316,6 +328,9 @@ export default function Squad () {
     }))
   }, [gameweeks, firstGw, currentGw, nextGw])
 
+  const who = isMine ? null : `Managed by ${viewing.profiles?.name ?? 'a manager'}`
+  const editable = isMine && !frozen
+
   // Every team, in table order once the table is in; you first until then.
   const pickRows = useMemo(() => {
     const rankOf = new Map(standings.map((r, i) => [r.member_id, i + 1]))
@@ -329,103 +344,81 @@ export default function Squad () {
 
   return (
     <div className="page">
-      <PageHead
-        title={members.length > 1
-          // The name is the switch. A strip of every team under the header was
-          // a second sideways-scrolling track on a phone, with most of the
-          // names cut off; the heading already says whose squad this is, so
-          // it is the thing you press to change it.
-          ? <button type="button" className="title-pick" aria-haspopup="dialog"
-              aria-label={`${viewing.team_name} — switch squad`}
-              onClick={() => setPicking(true)}>
-              {/* The chevron is set in the line, after the last word, so it
-                  stays with the name however the name wraps. */}
-              <span className="title-pick-name">
-                {viewing.team_name}{'\u00a0'}<IconChevron dir="down" size={13} />
-              </span>
-            </button>
-          : viewing.team_name}
-        meta={isMine ? 'Your squad' : `Managed by ${viewing.profiles?.name ?? 'a manager'}`}
-        // The gameweek switch sits under the name it belongs to, and the score
-        // has the other side to itself. Stacked under the score, as it was, the
-        // two of them took the whole row on a phone and the team name was
-        // truncated to its first word.
-        below={gwOptions.length > 1
-          ? <GwStepper value={gw} onChange={setGw} options={gwOptions} />
-          : <div className="eyebrow">Gameweek {gw}</div>}
-        aside={
-          <div className="stack" style={{ alignItems: 'flex-end', gap: 2 }}>
-            <div className="figure" style={{ fontSize: 'clamp(44px, 11vw, 64px)' }}>
-              {gwPoints}
-            </div>
-            <div className="tiny muted" style={{ whiteSpace: 'nowrap' }}>
-              {subCount > 0
-                ? `pts · ${subCount} auto sub${subCount > 1 ? 's' : ''}`
-                : 'points'}
-            </div>
+      <div className="squad-grid">
+        <div className="squad-head">
+          <PageHead
+            title={members.length > 1
+              // The name is the switch. A strip of every team under the header was
+              // a second sideways-scrolling track on a phone, with most of the
+              // names cut off; the heading already says whose squad this is, so
+              // it is the thing you press to change it.
+              ? <button type="button" className="title-pick" aria-haspopup="dialog"
+                  aria-label={`${viewing.team_name} — switch squad`}
+                  onClick={() => setPicking(true)}>
+                  {/* The chevron is set in the line, after the last word, so it
+                      stays with the name however the name wraps. */}
+                  <span className="title-pick-name">
+                    {viewing.team_name}{'\u00a0'}<IconChevron dir="down" size={13} />
+                  </span>
+                </button>
+              : viewing.team_name}
+            meta={[who, place].filter(Boolean).join(' · ') || undefined}
+            keepMeta
+            aside={
+              <div style={{ textAlign: 'right', flex: 'none' }}>
+                <div className="figure squad-score">{gwPoints}</div>
+                <div className="tiny muted" style={{ whiteSpace: 'nowrap', marginTop: 4 }}>
+                  {subCount > 0
+                    ? `pts · ${subCount} auto sub${subCount > 1 ? 's' : ''}`
+                    : 'points'}
+                </div>
+              </div>
+            } />
+          <div className="between squad-controls">
+            {gwOptions.length > 1
+              ? <GwStepper value={gw} onChange={setGw} options={gwOptions} />
+              : <div className="eyebrow">Gameweek {gw}</div>}
+            {/* On a phone the formation is one line with the platform's picker
+                behind it, so nothing stands between the header and the pitch.
+                A wide screen has room to lay all eight out. */}
+            {starters.length > 0 && (
+              <label className="shape-pick">
+                <span>{formationLabel(xi)}</span>
+                {editable && <>
+                  <b>Change</b>
+                  <select aria-label="Formation" value={formationLabel(xi)} disabled={saving}
+                    onChange={e => {
+                      const to = shapes.find(s => s.label === e.target.value)
+                      if (to) reshape(to.shape)
+                    }}>
+                    {/* An unfinished XI is in no legal shape; say so rather than
+                        showing the first option as if it were chosen. */}
+                    {!shapes.some(s => s.label === formationLabel(xi)) && (
+                      <option value={formationLabel(xi)} disabled>{formationLabel(xi)}</option>
+                    )}
+                    {shapes.map(s => (
+                      <option key={s.label} value={s.label} disabled={!s.can}>{s.label}</option>
+                    ))}
+                  </select>
+                </>}
+              </label>
+            )}
           </div>
-        } />
-
-      <div className="seg squad-tabs" role="group" aria-label="Whose squad">
-        {members.map(m => (
-          <button key={m.id} aria-pressed={m.id === viewing.id}
-            onClick={() => navigate(m.id === me.id
-              ? `/l/${league.id}/team`
-              : `/l/${league.id}/team/${m.id}`)}>
-            {m.id === me.id ? 'You' : m.team_name}
-          </button>
-        ))}
-      </div>
-
-      {squad === null ? <Loading rows={8} /> : squad.length === 0 ? (
-        <div className="mt-24"><Notice>This squad will fill up once the draft is done.</Notice></div>
-      ) : (
-        <>
-          {isMine && (
-            <div className="mt-16 stack gap-8">
-              {problem
-                ? <Notice kind="warn">
-                    {problem} — an XI is 1 GK, 3–5 DEF, 2–5 MID and 1–3 FWD.
-                  </Notice>
-                // The how-to lives under the pitch, where the tapping
-                // happens. These slots are for the rules you cannot see.
-                // A gameweek in the past is a record, not a team sheet, and
-                // telling its manager that like-for-like swaps still go through
-                // would be false in the one case it most looks true.
-                : played
-                  ? <Notice>
-                      Gameweek {gw} has been played, and this is the {formationLabel(xi)} it
-                      was scored in — a gameweek keeps the XI and the shape it kicked off
-                      with. Pick your formation in{' '}
-                      <button className="rules-link" onClick={() => setGw(nextGw)}>
-                        gameweek {nextGw}
-                      </button>.
-                    </Notice>
-                  : frozen
-                    ? <Notice>
-                        Gameweek {gw} has kicked off, so it keeps its {formationLabel(xi)}.
-                        Like-for-like swaps still go through until each player’s own
-                        match starts; change shape in a gameweek that hasn’t begun.{' '}
-                        <Link className="rules-link" to="/rules#lineups">How locking works</Link>
-                      </Notice>
-                    : <Notice>
-                        Play any of the eight formations — pick one under the pitch, or
-                        drag a substitute onto the man he replaces. Each player locks when
-                        his own match kicks off, in that gameweek only.{' '}
-                        <Link className="rules-link" to="/rules#squad">Which shapes are legal?</Link>
-                      </Notice>}
-              {saving && <div className="tiny muted">Saving…</div>}
-            </div>
+          {isMine && problem && (squad?.length ?? 0) > 0 && (
+            <div className="mt-8"><Notice kind="warn">
+              {problem}. An XI is 1 GK, 3–5 DEF, 2–5 MID and 1–3 FWD.
+            </Notice></div>
           )}
+        </div>
 
-          <div className="mt-32 squad-grid">
-            {/* The XI is drawn once, and the drawing is the control. It used to
-                be here as a diagram *and* again as eleven rows underneath —
-                the same eleven names twice, with only the list clickable. Now
-                a tap anywhere opens the player: his fixture, how his points
-                were scored, and the substitution if he can still be moved. */}
-            <aside className="squad-pitch-col">
-              <Eyebrow>Starting XI · {formationLabel(xi)}</Eyebrow>
+        {/* The XI is drawn once, and the drawing is the control: a tap opens the
+            player, his fixture, how he scored, and the substitution if he can
+            still be moved. */}
+        <div className="squad-pitch">
+          {squad === null ? <Loading rows={8} /> : squad.length === 0 ? (
+            <Notice>This squad will fill up once the draft is done.</Notice>
+          ) : (
+            <>
               <SquadPitch
                 capacity={xiShape(xi)}
                 players={starters.map(p => ({
@@ -436,53 +429,73 @@ export default function Squad () {
                 bind={bind}
                 dragId={drag.id}
                 overId={drag.over}
-                locked={id => !!squad!.find(x => x.player_id === id)?.locked}
-                points={id => squad!.find(x => x.player_id === id)?.gw_points}
-                subbedOut={id => !!squad!.find(x => x.player_id === id)?.subbed_out}
+                locked={id => !!squad.find(x => x.player_id === id)?.locked}
+                points={id => squad.find(x => x.player_id === id)?.gw_points}
+                subbedOut={id => !!squad.find(x => x.player_id === id)?.subbed_out}
               />
-              {/* The shape, named rather than assembled. Directly under the
-                  pitch because the pitch is what it rearranges — press one and
-                  the rows above redraw. */}
-              {isMine && !frozen && (
-                <>
-                  <div className="seg formations" role="group" aria-label="Formation">
-                    {shapes.map(s => (
-                      <button key={s.label}
-                        aria-pressed={s.label === formationLabel(xi)}
-                        disabled={saving || !s.can}
-                        title={s.can
-                          ? `Play ${s.label}`
-                          : `${s.label} isn’t reachable now — too many of your players have already kicked off to move into it.`}
-                        onClick={() => reshape(s.shape)}>
-                        {s.label}
-                      </button>
-                    ))}
-                  </div>
-                  {shapes.some(s => !s.can) && (
-                    <p className="tiny muted" style={{ marginTop: 8 }}>
-                      The shapes you can’t press need players who have already kicked
-                      off to change places. They open up again next gameweek.
-                    </p>
-                  )}
-                </>
-              )}
-              <p className="tiny muted" style={{ marginTop: 12 }}>
-                {isMine
-                  ? 'Tap a player for his points breakdown, and to bench him.'
-                  : 'Tap a player to see how his points were scored.'}
-              </p>
-            </aside>
+              {/* The bench on a phone: a tray along the touchline, in the order
+                  the substitutes would come on. */}
+              <div className="bench-tray">
+                <Eyebrow>Bench, in order</Eyebrow>
+                <div className="bench-row">
+                  {bench.map((p, i) => (
+                    <button type="button" key={p.player_id}
+                      className={['bench-man', drag.id === p.player_id && 'is-dragging',
+                        drag.over === p.player_id && 'is-over'].filter(Boolean).join(' ')}
+                      aria-label={`${p.web_name}, substitute ${i + 1}, ${p.gw_points} points`}
+                      {...bind(p.player_id)}
+                      onKeyDown={e => {
+                        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpenId(p.player_id) }
+                      }}>
+                      <span data-drag-handle>
+                        <Kit code={crestOf(p)} gk={p.position === 'GK'} size={36} />
+                      </span>
+                      <span className="bench-name">{p.web_name}</span>
+                      <span className="tiny muted num">
+                        {p.subbed_in ? `On · ${p.gw_points}` : p.gw_points}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+        </div>
 
-            <div className="squad-list-col">
-              <div>
-                <Eyebrow>Bench · in substitution order</Eyebrow>
+        <div className="squad-side">
+          {!!squad?.length && (
+            <>
+              {editable && (
+                <div className="seg formations" role="group" aria-label="Formation">
+                  {shapes.map(s => (
+                    <button key={s.label}
+                      aria-pressed={s.label === formationLabel(xi)}
+                      disabled={saving || !s.can}
+                      title={s.can
+                        ? `Play ${s.label}`
+                        : `${s.label} isn’t reachable now. Too many of your players have already kicked off to move into it.`}
+                      onClick={() => reshape(s.shape)}>
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {editable && shapes.some(s => !s.can) && (
+                <p className="tiny muted">
+                  The shapes you can’t pick need players who have already kicked
+                  off to change places. They open up again next gameweek.
+                </p>
+              )}
+
+              <div className="bench-list">
+                <Eyebrow>Bench, in order</Eyebrow>
                 <ul className="list">
                   {bench.map((p, i) => (
                     <PlayerRow key={p.player_id} p={p} crest={crestOf(p)}
                       note={p.subbed_in
                         ? `On for ${nameById.get(p.sub_partner ?? -1) ?? 'a starter'}`
                         : undefined}
-                      lead={<span className="num tiny muted" style={{ width: 16 }}>{i + 1}</span>}
+                      lead={<span className="num tiny muted" style={{ width: 12 }}>{i + 1}</span>}
                       bind={isMine && !p.locked ? bind : undefined}
                       dragging={drag.id === p.player_id}
                       over={drag.over === p.player_id}
@@ -505,18 +518,60 @@ export default function Squad () {
                       ) : undefined} />
                   ))}
                 </ul>
-                <p className="tiny muted mt-8">
-                  If a starter doesn’t play, the first eligible substitute in this order
-                  takes their place automatically — once that starter’s match is over,
-                  not before it kicks off.
-                  {frozen && ' A substitute whose own match has started keeps his place'
-                    + ' in the order: the cover is decided before the football, not after.'}
-                </p>
+              </div>
+
+              {saving && <div className="tiny muted" role="status">Saving…</div>}
+
+              {/* The rules you cannot see, after the thing they apply to. */}
+              {isMine && !problem && (
+                played
+                  ? <Notice>
+                      Gameweek {gw} has been played, and this is the {formationLabel(xi)} it
+                      was scored in. Pick your formation in{' '}
+                      <button className="rules-link" onClick={() => setGw(nextGw)}>
+                        gameweek {nextGw}
+                      </button>.
+                    </Notice>
+                  : frozen
+                    ? <Notice>
+                        Gameweek {gw} has kicked off, so it keeps its {formationLabel(xi)}.
+                        Like-for-like swaps still go through until each player’s own
+                        match starts; change shape in a gameweek that hasn’t begun.{' '}
+                        <Link className="rules-link" to="/rules#lineups">How locking works</Link>
+                      </Notice>
+                    : <Notice>
+                        Tap a player to swap him, or drag a substitute onto the man he
+                        replaces. Each player locks when his own match kicks off, in that
+                        gameweek only.{' '}
+                        <Link className="rules-link" to="/rules#squad">Which shapes are legal?</Link>
+                      </Notice>
+              )}
+              <p className="tiny muted">
+                If a starter doesn’t play, the first eligible substitute in this order
+                takes his place automatically, once that starter’s match is over.
+                {frozen && ' A substitute whose own match has started keeps his place'
+                  + ' in the order.'}
+              </p>
+            </>
+          )}
+
+          {members.length > 1 && (
+            <div className="squad-tabs">
+              <Eyebrow>Squads</Eyebrow>
+              <div className="seg" role="group" aria-label="Whose squad">
+                {members.map(m => (
+                  <button key={m.id} aria-pressed={m.id === viewing.id}
+                    onClick={() => navigate(m.id === me.id
+                      ? `/l/${league.id}/team`
+                      : `/l/${league.id}/team/${m.id}`)}>
+                    {m.id === me.id ? 'You' : m.team_name}
+                  </button>
+                ))}
               </div>
             </div>
-          </div>
-        </>
-      )}
+          )}
+        </div>
+      </div>
 
       {/* What you are holding. Rendered at the root so no ancestor's overflow or
           stacking context can clip it out of the drag. */}
@@ -568,6 +623,14 @@ export default function Squad () {
         <PlayerSheet
           p={opened} gw={gw} isMine={isMine} busy={saving}
           crestOf={crestOf}
+          bench={isMine && opened.lineup_status !== 'starter' ? (() => {
+            const i = bench.findIndex(p => p.player_id === opened.player_id)
+            return {
+              up: i > 0 && canMoveBench(i, -1),
+              down: i < bench.length - 1 && canMoveBench(i, 1),
+              move: (dir: -1 | 1) => moveBench(opened.player_id, dir)
+            }
+          })() : undefined}
           swapTargets={swapTargets(opened)}
           swapNote={other => opened.lineup_status === 'starter'
             ? shapeAfter(opened, other)
@@ -577,25 +640,99 @@ export default function Squad () {
       )}
 
       <style>{`
-        .squad-grid { display: grid; gap: 32px; grid-template-columns: minmax(0, 1fr); }
-        /* Eight cells of "3-4-3" outrun a 300px pitch column, and .seg already
-           scrolls and already brings its selection back into view. */
-        .formations { margin-top: 14px; }
+        .squad-grid {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-areas: 'head' 'pitch' 'side';
+        }
+        .squad-head { grid-area: head; min-width: 0; }
+        .squad-pitch { grid-area: pitch; min-width: 0; }
+        .squad-side { grid-area: side; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 20px; align-content: start; }
+        .squad-side > .seg, .squad-side > div > .seg { width: 100%; }
+        .squad-head .page-head-compact { padding-bottom: 4px; }
+        .squad-score { font-size: clamp(46px, 12vw, 72px); }
+        .squad-controls { padding-bottom: 12px; min-height: 48px; }
+
+        .shape-pick {
+          position: relative;
+          display: inline-flex;
+          gap: 8px;
+          padding: 8px 0;
+          font-size: 14px;
+          font-weight: 600;
+          color: var(--fg-2);
+          white-space: nowrap;
+        }
+        .shape-pick b { font-weight: 650; color: var(--uv); }
+        .shape-pick select {
+          position: absolute; inset: 0; width: 100%; height: 100%;
+          opacity: 0; cursor: pointer; font-size: 16px;
+        }
+        .shape-pick:focus-within { outline: 2px solid var(--uv-lift); outline-offset: 2px; border-radius: 6px; }
+
+        .bench-tray {
+          position: relative;
+          margin-top: -14px;
+          padding: 14px 12px;
+          border-radius: 16px;
+          background: var(--stock-2);
+          box-shadow: var(--card);
+        }
+        .bench-tray .eyebrow { font-size: 13px; }
+        .bench-row { display: flex; gap: 4px; }
+        .bench-man {
+          flex: 1 1 0;
+          min-width: 0;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 2px;
+          padding: 6px 2px;
+          border: 0;
+          border-radius: 10px;
+          background: none;
+          cursor: pointer;
+        }
+        .bench-man [data-drag-handle] { touch-action: none; }
+        .bench-man.is-dragging { opacity: .3; }
+        .bench-man.is-over { background: var(--uv-block); box-shadow: 0 0 0 2px var(--uv); }
+        .bench-name {
+          max-width: 100%;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          font-size: 12px;
+          font-weight: 600;
+          letter-spacing: -.02em;
+        }
+        @media (max-width: 359px) {
+          .squad-controls { gap: 4px; }
+          .gw-step > button { width: 30px; }
+          .shape-pick { gap: 5px; font-size: 13px; }
+        }
+        .bench-list, .formations { display: none; }
+        /* Edge to edge on a phone: the pitch is the screen, not a panel on it. */
+        @media (max-width: 879px) {
+          .squad-pitch:has(.pitch) { margin: 0 calc(var(--gut) * -1); }
+          .squad-pitch .pitch { border-radius: 0; padding-bottom: 26px; }
+        }
+        @media (min-width: 880px) {
+          .bench-tray, .shape-pick { display: none; }
+          .bench-list { display: block; }
+          .formations { display: grid; grid-template-columns: repeat(4, 1fr); }
+          .formations button { padding: 0; }
+        }
         /* Unreachable rather than absent: the band is eight shapes whether or
-           not Saturday has happened, and dropping the ones you can't have this
-           afternoon would make the control a different length every day. */
-        .formations button:disabled { opacity: .28; cursor: not-allowed; }
-        .formations button:disabled:hover { background: transparent; color: var(--fg-3); }
-        .squad-list-col { max-width: 640px; }
+           not Saturday has happened. */
+        .formations button:disabled { opacity: .35; cursor: not-allowed; }
         .sub-badge {
           margin-left: 7px;
-          padding: 2px 6px;
-          border-radius: var(--r-sm);
-          border: 1px solid var(--uv-line);
+          padding: 2px 7px;
+          border-radius: 9px;
           background: var(--uv-block);
-          font-size: 10px;
-          font-weight: 700;
-          letter-spacing: -.01em;
+          color: var(--uv-lift);
+          font-size: 11px;
+          font-weight: 650;
           white-space: nowrap;
           vertical-align: 1px;
         }
@@ -636,20 +773,28 @@ export default function Squad () {
           background: var(--uv-block);
           box-shadow: inset 0 2px 0 var(--uv);
         }
-        .bench-chip {
-          display: inline-flex; align-items: center; gap: 7px;
-          padding: 5px 9px; border-radius: var(--r-sm);
-          border: 1px solid var(--rule); background: var(--stock-2);
-          font-size: 11.5px; font-weight: 600; letter-spacing: -.01em;
+        @media (min-width: 880px) {
+          .squad-grid {
+            grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+            grid-template-rows: auto 1fr;
+            grid-template-areas: 'pitch head' 'pitch side';
+            column-gap: 32px;
+            padding-top: 24px;
+          }
+          .squad-head .page-head-compact { padding-top: 4px; }
+          .squad-side { margin-top: 8px; }
+          .squad-pitch { position: sticky; top: calc(var(--head-h) + 20px); align-self: start; }
         }
-        @media (min-width: 1000px) {
-          .squad-grid { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 44px; }
-          .squad-pitch-col { position: sticky; top: calc(var(--head-h) + 16px); align-self: start; }
+        @media (min-width: 1080px) {
+          .formations { grid-template-columns: repeat(8, 1fr); }
         }
       `}</style>
     </div>
   )
 }
+
+/** 1st, 2nd, 3rd. Leagues stop at six, so the teens never come up. */
+const ordinal = (n: number) => `${n}${['th', 'st', 'nd', 'rd'][n] ?? 'th'}`
 
 function PlayerRow ({
   p, lead, trailing, onTap, crest, note, bind, dragging, over
@@ -690,14 +835,14 @@ function PlayerRow ({
             </svg>
           </span>
         )}
-        <Crest code={crest} size={18} alt={p.club_short ?? ''} />
+        <Kit code={crest} gk={p.position === 'GK'} size={34} />
         <span className="grow" style={{ minWidth: 0 }}>
           <span className="name truncate" style={{ display: 'block' }}>
             {p.web_name}
             {note && <span className="sub-badge">{note}</span>}
           </span>
           <span className="row gap-6 tiny muted row-facts" style={{ marginTop: 2 }}>
-            <span className="club">{p.club_short ?? '—'}</span>
+            <span className="club">{p.position} · {p.club_short ?? '—'}</span>
             {p.locked
               ? <span className="locked"><IconLock /> {p.minutes > 0 ? `${p.minutes}'` : 'Kicked off'}</span>
               : <span>{kickoffLabel(p.kickoff)}</span>}

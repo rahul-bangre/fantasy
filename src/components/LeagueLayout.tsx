@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
-import { NavLink, Outlet, useNavigate, useParams } from 'react-router-dom'
+import { NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom'
 import * as api from '../lib/api'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
@@ -32,6 +32,7 @@ export default function LeagueLayout () {
   const { userId, name, signOut } = useAuth()
   const { fail } = useToast()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
 
   const [state, setState] = useState<Omit<LeagueCtx, 'refresh'> | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -110,6 +111,16 @@ export default function LeagueLayout () {
   const { league, pendingForMe } = state
   const base = `/l/${leagueId}`
 
+  // Once the season is on, the table, the predictions and the finished draft
+  // board are three views of the league, so they share one tab. Seven tabs was
+  // more than a phone's bar could carry.
+  const leagueViews = [
+    { to: `${base}/table`, label: 'Table' },
+    { to: `${base}/predict`, label: 'Predict' },
+    { to: `${base}/draft`, label: 'Draft' }
+  ]
+  const leaguePaths = leagueViews.map(v => v.to)
+
   const drafting = league.status === 'drafting'
   const preDraft = league.status === 'lobby'
 
@@ -133,61 +144,69 @@ export default function LeagueLayout () {
           { to: `${base}/team`, label: 'Squad', icon: <IconTeam /> },
           { to: `${base}/players`, label: 'Players', icon: <IconPlayers /> },
           { to: `${base}/trades`, label: 'Trades', icon: <IconTrade />, badge: pendingForMe.length },
-          { to: `${base}/table`, label: 'Table', icon: <IconTable /> },
-          { to: `${base}/predict`, label: 'Predict', icon: <IconPredict /> },
-          { to: `${base}/chat`, label: 'Chat', icon: <IconChat /> },
-          { to: `${base}/draft`, label: 'Draft', icon: <IconDraft /> }
+          { to: `${base}/table`, label: 'League', icon: <IconTable />, also: leaguePaths },
+          { to: `${base}/chat`, label: 'Chat', icon: <IconChat /> }
         ]
+
+  /** Is this tab the home of the screen you're on, under a different path? */
+  const holds = (t: object) => 'also' in t && (t.also as string[]).includes(pathname)
+  const inLeague = !preDraft && !drafting && leaguePaths.includes(pathname)
 
   return (
     <Ctx.Provider value={value}>
       <header className="masthead">
-        <div className="masthead-inner">
-          <div className="grow row gap-12" style={{ minWidth: 0 }}>
+        <div className="masthead-inner has-tabs">
+          <div className="grow row gap-8" style={{ minWidth: 0 }}>
             <NavLink to="/" className="back-link" aria-label="All leagues">
               <IconChevron dir="left" size={17} />
             </NavLink>
-            <div className="wordmark truncate" style={{ maxWidth: '100%' }}>
+            <div className="wordmark truncate" style={{ minWidth: 0 }}>
               {league.name}
             </div>
             <LeagueBadge status={league.status} />
           </div>
-          {/* Which account you're on decides whether you see commissioner
-              controls, so it shouldn't be a mystery — but on a phone the
-              league's own name has the better claim on the space. */}
-          <button className="btn quiet account"
-            title={`Signed in as ${name}`}
-            onClick={() => { if (confirm(`Sign out of ${name}?`)) void signOut() }}>
-            {name}<span className="account-verb"> · sign out</span>
-          </button>
-        </div>
 
-        <nav className="tabs-desktop">
-          {tabs.map(t => (
-            <NavLink key={t.to} to={t.to} end={'end' in t ? t.end : false}
-              className={({ isActive }) => isActive ? 'active' : ''}>
-              {t.label}
-              {'badge' in t && t.badge ? <span className="tab-badge">{t.badge}</span> : null}
-            </NavLink>
-          ))}
-          <div className="grow" />
-          <NavLink to="/rules" className={({ isActive }) => isActive ? 'active' : ''}>
-            Rules
-          </NavLink>
-          {state.isCommissioner && (
-            <NavLink to={`${base}/commissioner`} className={({ isActive }) => isActive ? 'active' : ''}>
-              Commissioner
-            </NavLink>
-          )}
-        </nav>
+          <nav className="tabs-desktop">
+            {tabs.map(t => (
+              <NavLink key={t.to} to={t.to} end={'end' in t ? t.end : false}
+                className={({ isActive }) => isActive || holds(t) ? 'active' : ''}>
+                {t.label}
+                {'badge' in t && t.badge ? <span className="tab-badge">{t.badge}</span> : null}
+              </NavLink>
+            ))}
+          </nav>
+
+          {/* Which account you're on decides whether you see commissioner
+              controls, so it shouldn't be a mystery, but on a phone the
+              league's own name has the better claim on the space. */}
+          <div className="masthead-end">
+            <NavLink to="/rules" className="masthead-link">Rules</NavLink>
+            {state.isCommissioner && (
+              <NavLink to={`${base}/commissioner`} className="masthead-link">Commissioner</NavLink>
+            )}
+            <button className="btn quiet account"
+              title={`Signed in as ${name}`}
+              onClick={() => { if (confirm(`Sign out of ${name}?`)) void signOut() }}>
+              {name}
+            </button>
+          </div>
+        </div>
       </header>
+
+      {inLeague && (
+        <div className={`league-nav${pathname === `${base}/draft` ? ' is-wide' : ''}`}>
+          <nav className="seg" aria-label="League">
+            {leagueViews.map(v => <NavLink key={v.to} to={v.to}>{v.label}</NavLink>)}
+          </nav>
+        </div>
+      )}
 
       <main><Outlet /></main>
 
       <nav className="tabbar">
         {tabs.map(t => (
           <NavLink key={t.to} to={t.to} end={'end' in t ? t.end : false}
-            className={({ isActive }) => isActive ? 'active' : ''}>
+            className={({ isActive }) => isActive || holds(t) ? 'active' : ''}>
             {t.icon}
             <span>{t.label}</span>
             {'badge' in t && t.badge ? <span className="dot" /> : null}
@@ -199,9 +218,11 @@ export default function LeagueLayout () {
 }
 
 function LeagueBadge ({ status }: { status: League['status'] }) {
+  // "In season" is the normal state, and the name needs the room more.
+  if (status === 'active') return null
   if (status === 'drafting') return <span className="live">Drafting</span>
   const map: Record<string, string> = {
-    lobby: 'Lobby', active: 'In season', completed: 'Finished'
+    lobby: 'Lobby', completed: 'Finished'
   }
   return <span className="status-tag">{map[status]}</span>
 }

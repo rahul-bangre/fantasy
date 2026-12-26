@@ -1,5 +1,6 @@
 import type { Position } from '../lib/types'
 import { POSITIONS, countByPos, squadShape } from '../lib/types'
+import { IconLock, Kit } from './ui'
 
 export interface PitchPlayer {
   id: number
@@ -15,23 +16,13 @@ export interface PitchPlayer {
 }
 
 /**
- * Club kits, from FPL's own asset path. This is how FPL solves the imagery
- * problem and it is the right answer: a kit belongs to a club, so it cannot go
- * stale the way a player photo does when he transfers. Goalkeepers wear a
- * different shirt, hence the suffix.
- */
-const kitUrl = (code: number, gk: boolean) =>
-  `https://fantasy.premierleague.com/dist/img/shirts/standard/shirt_${code}${gk ? '_1' : ''}-66.png`
-
-/**
  * The squad as a shape rather than a list: 2/5/5/4 laid out on a pitch, empty
  * slots dashed until you fill them. During a draft it answers "what do I still
  * need?" at a glance, which a row of counters never quite does.
  *
- * Markings are hairline SVG on the same black as everything else — a pitch by
- * suggestion, not a green rectangle. A filled slot is a flat block of
- * ultraviolet: no glow, no gradient, no scale-in. The shape is the
- * information, and the shape is legible without any of that.
+ * This is the one big block of colour in the app. A player is his shirt, his
+ * name on a white plate and his score under it; everything a slot can be
+ * (selected, a candidate, locked, on the bench) is said on that plate.
  */
 export default function SquadPitch ({
   // Without an explicit capacity the pitch draws the shape this squad actually
@@ -90,7 +81,8 @@ export default function SquadPitch ({
   const sixH = Math.round(H * 0.06)
 
   return (
-    <div className="pitch" aria-label={`Squad: ${total} of ${cap} players`}>
+    <div className={`pitch ${cap > 11 ? 'is-squad' : 'is-xi'}${compact ? ' is-compact' : ''}`}
+      aria-label={`Squad: ${total} of ${cap} players`}>
       {/* non-scaling-stroke keeps the markings a true hairline: min-height can
           push the box off its aspect ratio, and a scaled stroke would then be
           a different weight horizontally than vertically. */}
@@ -109,7 +101,7 @@ export default function SquadPitch ({
           const owned = players.filter(p => p.position === pos)
           const empties = Math.max(0, capacity[pos] - owned.length)
           return (
-            <div className="pitch-row" key={pos}>
+            <div className={`pitch-row${owned.length + empties > 5 ? ' is-six' : ''}`} key={pos}>
               {owned.map(p => {
                 const isSel = selected === p.id
                 const swappable = canSwap?.(p.id) ?? false
@@ -136,16 +128,17 @@ export default function SquadPitch ({
                 // one was quietly missing the number.
                 const inner = (
                   <>
-                    {p.kit && <img className="kit" src={kitUrl(p.kit, pos === 'GK')}
-                      alt="" width={22} height={22} loading="lazy" decoding="async" />}
-                    <span className="slot-name">{p.name}</span>
+                    <Kit code={p.kit} gk={pos === 'GK'} size={compact ? 32 : 46} />
+                    {/* A zero-width space after a full stop lets "B.Fernandes" break
+                        at the initial instead of through the surname. */}
+                    <span className="slot-name">{p.name.replace(/\.(?=\S)/g, '.\u200b')}</span>
                     {/* The one thing the pitch could not say before: this man
                         did not play, and the bench has already covered him. */}
                     {isSubbed && <span className="slot-sub">Subbed off</span>}
                     {noteText && <span className="slot-note">{noteText}</span>}
                     {pts !== undefined
-                      ? <span className="slot-pts num">{pts}</span>
-                      : (!compact && !p.kit) && <span className="slot-club">{p.club ?? ''}</span>}
+                      ? <span className="slot-pts num">{pts}{isLocked && <IconLock />}</span>
+                      : !compact && !noteText && <span className="slot-club">{p.club ?? ''}</span>}
                   </>
                 )
 
@@ -162,7 +155,17 @@ export default function SquadPitch ({
                     aria-pressed={isSel}
                     disabled={isDim}
                     title={`${p.name} · ${p.club ?? ''}`}
-                    {...(bind ? bind(p.id) : { onClick: () => onSelect(p.id) })}>
+                    {...(bind
+                      ? {
+                          ...bind(p.id),
+                          // bind() only hears pointers; the keyboard opens him too.
+                          onKeyDown: (e: React.KeyboardEvent) => {
+                            if (e.key !== 'Enter' && e.key !== ' ') return
+                            e.preventDefault()
+                            onSelect(p.id)
+                          }
+                        }
+                      : { onClick: () => onSelect(p.id) })}>
                     {inner}
                   </button>
                 ) : (
@@ -188,219 +191,156 @@ export default function SquadPitch ({
       <style>{`
         .pitch {
           position: relative;
-          /* A real pitch is taller than it is wide, and holding the ratio is
-             what stops the centre circle stretching into an ellipse — but it is
-             a floor, not a cage. The ratio used to be an aspect-ratio on this
-             box, which made the height a number the contents had to fit inside;
-             a name that wrapped to two lines was then squeezed until its second
-             line was cut through the middle. Everything now stacks in one grid
-             cell: the spacer below asks for the ratio's height, the rows ask for
-             the height they need, and the cell takes whichever is taller.
-             Proportions hold until a slot genuinely needs more room, and then
-             the pitch grows rather than the name losing half its letters. */
+          /* The ratio is a floor, not a cage: the spacer below asks for the
+             ratio's height, the rows ask for what they need, and the one grid
+             cell takes whichever is taller. A name that wraps grows the pitch
+             rather than losing half its letters. */
           display: grid;
           grid-template-columns: minmax(0, 1fr);
-          min-height: ${cap > 11 ? '330px' : '300px'};
-          border: 1px solid var(--rule);
-          border-radius: var(--r);
-          background: var(--stock-1);
-          padding: ${compact ? '14px 10px' : '18px 14px'};
+          border-radius: var(--r-lg);
+          background: repeating-linear-gradient(
+            var(--grass) 0 12.5%, var(--grass-2) 12.5% 25%);
           overflow: hidden;
         }
-        /* Percentage padding measures the column's width, so this is the
-           ratio expressed as a height. width: 0 keeps it out of the way
-           horizontally; it exists only to put a floor under the grid row. */
+        .pitch.is-xi { padding: 10px 8px; }
+        .pitch.is-squad { padding: 12px 8px; }
         .pitch::before {
           content: '';
           grid-area: 1 / 1;
           width: 0;
           align-self: start;
-          padding-top: ${(100 / ratio).toFixed(1)}%;
         }
+        .pitch.is-xi::before { padding-top: 125%; }
+        .pitch.is-squad::before { padding-top: 112%; }
         .pitch-lines {
           position: absolute;
           inset: 0;
           width: 100%;
           height: 100%;
           fill: none;
-          stroke: var(--rule);
-          stroke-width: 1;
-          vector-effect: non-scaling-stroke;
+          stroke: var(--grass-line);
+          stroke-width: 1.5;
           pointer-events: none;
         }
+        .pitch-lines > * { vector-effect: non-scaling-stroke; }
         .pitch-rows {
           position: relative;
           grid-area: 1 / 1;
           display: flex;
           flex-direction: column;
           justify-content: space-around;
-          gap: ${compact ? '8px' : '10px'};
+          gap: 10px;
         }
         .pitch-row {
           display: flex;
           justify-content: center;
-          /* Never wrap. A five-slot row breaking to 4+1 draws a different
-             formation, which is the one thing this diagram must not do — the
-             slots shrink instead. */
+          /* Never wrap: a five-slot row breaking to 4+1 draws a different
+             formation. The slots shrink instead. */
           flex-wrap: nowrap;
-          gap: ${compact ? '5px' : '7px'};
+          gap: 6px;
         }
         .slot {
-          /* Shrink to share the row rather than pushing a sibling onto a new
-             line; names ellipsis and keep their title attribute. */
+          --plate: #FFFFFF;
+          --plate-fg: var(--fg);
           flex: 1 1 0;
           min-width: 0;
-          max-width: 92px;
-          /* A minimum, not a measurement. The slot holds a kit, a name of
-             unknown length, a score, and sometimes a caption as well — four
-             things whose height is decided by the data, inside what used to be
-             a fixed 58px. A wrapped name overflowed it, and because these are
-             flex children the name was shrunk to make room and clipped by its
-             own overflow. The row stretches its slots to match each other, so
-             one long name still leaves a tidy line of equal boxes. */
-          min-height: ${compact ? '54px' : '58px'};
-          padding: 2px 4px;
+          max-width: 88px;
+          padding: 0;
           display: flex;
           flex-direction: column;
           align-items: center;
           justify-content: center;
-          gap: 1px;
-          border-radius: var(--r-sm);
-          border: 1px dashed var(--rule-2);
+          border: 0;
+          border-radius: 8px;
           background: transparent;
-          transition: border-color .2s var(--ease), background .2s var(--ease);
+          transition: opacity .2s var(--ease);
         }
-        .slot.filled {
-          border-style: solid;
-          border-color: var(--uv-line);
-          background: var(--uv-block);
+        .pitch.is-compact .slot { max-width: 72px; }
+        @media (min-width: 1000px) {
+          .pitch.is-xi { padding: 16px 24px; }
+          .pitch.is-xi .pitch-row { gap: 18px; }
+          .pitch.is-xi .slot { max-width: 104px; }
+          .pitch.is-xi .kit { width: 58px; height: 58px; }
+          .pitch.is-xi .slot-name { font-size: 13px; }
         }
         button.slot { font: inherit; color: inherit; cursor: pointer; }
         button.slot:disabled { cursor: default; }
-        .slot.is-selected {
-          border-color: var(--uv);
-          background: var(--uv);
-        }
-        .slot.is-selected .slot-name,
-        .slot.is-selected .slot-pts { color: var(--uv-ink); }
-        /* Where this one can go. Dashed-to-solid on the accent is enough; a
-           glow would be the only soft edge in the whole interface. */
-        .slot.is-swappable { border-color: var(--uv); border-style: solid; }
-        /* The bench, drawn as an outline of a slot rather than a block of one.
-           A squad is eleven filled shapes and five hollow ones, which is the
-           distinction you are actually reasoning about when you pick someone to
-           drop — and it costs no space to say. */
-        .slot.is-bench { background: transparent; }
-        .slot.is-bench .slot-name { color: var(--fg-2); }
-        /* Not a candidate. Still drawn, because "why can't I drop a defender"
-           is answered by seeing the defenders sitting there greyed rather than
-           by their absence. */
-        .slot.is-dim { opacity: .28; border-color: var(--rule-2); background: transparent; }
-        .slot.is-dim .slot-name { color: var(--fg-3); }
-        /* The slot a drag came out of, left as the hole it made rather than
-           still drawn full — you are moving him, so he should not be in two
-           places at once. */
-        .slot.is-dragging { opacity: .25; border-style: dashed; background: transparent; }
-        /* Where he would land. Filled accent, because at the end of a drag the
-           question is only ever "here?" and a border is a quieter yes than the
-           gesture deserves. */
-        .slot.is-over {
-          border-color: var(--uv);
-          background: var(--uv);
-        }
-        .slot.is-over .slot-name, .slot.is-over .slot-pts { color: var(--uv-ink); }
-        /* A drag is not a scroll. Without this a touch drag on the pitch pans
-           the page instead and the slot never moves. */
-        button.slot { touch-action: none; }
-        .slot.is-locked { opacity: .55; }
-        /* Struck through rather than dimmed: a subbed-out starter is not a
-           player you can't touch, he is a player whose nil has been covered.
-           Dimming would say the first thing. */
-        .slot.is-subbed .slot-name { text-decoration: line-through; opacity: .6; }
-        .slot.is-subbed .slot-pts { opacity: .5; }
-        /* Captions set their own leading. The page's 1.5 is for reading, and a
-           nine-pixel caption that wraps was spending twenty-seven pixels of a
-           slot to say two words. */
-        .slot-sub {
-          font-size: 9px;
-          line-height: 1.15;
-          font-weight: 700;
-          letter-spacing: .06em;
-          text-transform: uppercase;
-          color: #B79BC6;
-        }
-        /* The consequence of picking this slot, where it differs from the one
-           next to it. Green is the palette's "available", which is exactly
-           what it means here: this is the drop that is still open to you for
-           the gameweek being played. The edge carries it too, so the choice is
-           scannable without reading four captions. */
-        .slot.is-noted { border-color: var(--up); }
-        .slot-note {
-          font-size: 9px;
-          line-height: 1.15;
-          font-weight: 700;
-          letter-spacing: .06em;
-          text-transform: uppercase;
-          color: var(--up);
-        }
-        /* Selection outranks the mark: once he is chosen, the slot is the
-           accent block like every other selection in the app. */
-        .slot.is-selected.is-noted { border-color: var(--uv); }
-        .slot.is-selected .slot-note { color: var(--uv-ink); }
-        .slot-pts {
-          font-size: 11px;
-          line-height: 1.2;
-          font-weight: 700;
-          color: #B79BC6;
-        }
-        /* Names wrap to a second line rather than truncating. "Matheus N."
-           clipped to "Mathe…" is not a player anyone can identify, and the
-           slot has the height to spare once the club line is optional. */
+        button.slot:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 2px; }
         .slot-name {
-          /* Never shrunk. A flex child with overflow: hidden that is allowed to
-             shrink does not ellipsis — it cuts a line of text through the
-             middle, which is what "Gibbs-/White" was. */
+          /* Never shrunk: a flex child that may shrink cuts a line of text
+             through the middle instead of ending it. */
           flex: none;
-          font-size: ${compact ? '10px' : '11px'};
+          width: 100%;
+          margin-top: 2px;
+          padding: 3px;
+          border-radius: 6px;
+          background: var(--plate);
+          color: var(--plate-fg);
+          font-size: 11.5px;
           font-weight: 650;
-          line-height: 1.06;
+          line-height: 1.15;
           letter-spacing: -.02em;
-          max-width: 100%;
           text-align: center;
           overflow: hidden;
           display: -webkit-box;
           -webkit-line-clamp: 2;
           -webkit-box-orient: vertical;
-          /* break-word, not anywhere: it breaks a word only when that word
-             cannot fit a line by itself, where wrapping anywhere also shrank the
-             slot's min-content width and split Semenyo into "Semeny / o".
-             Names with a space or hyphen still wrap at the natural place. */
           overflow-wrap: break-word;
-          word-break: normal;
-          color: var(--fg);
         }
-        /* The narrowest phones: a five-across row leaves each name about
-           fifty pixels, so set them a size down and a little condensed
-           before any of them has to break mid-word. */
-        @media (max-width: 360px) {
-          .slot-name { font-size: 10px; font-stretch: 88%; }
-          .slot { padding: 2px 2px; }
+        .pitch.is-compact .slot-name { font-size: 10.5px; padding: 3px 1px; }
+        /* Six across is as tight as a squad gets: the flex spent in midfield. */
+        .pitch-row.is-six { gap: 4px; }
+        .pitch-row.is-six .slot-name { font-size: 9.5px; letter-spacing: -.035em; padding: 3px 0; }
+        @media (min-width: 640px) {
+          .pitch:not(.is-compact) .is-six .slot-name { font-size: 11.5px; }
         }
-        /* Tinted from the block it sits on, never grey — grey on a coloured
-           surface always reads as a mistake. */
-        .slot-club {
-          font-size: 11px;
+        .slot-name:not(:last-child) { border-radius: 6px 6px 0 0; }
+        /* Score, club or caption: whatever the slot has to say under the name. */
+        .slot-pts, .slot-club, .slot-sub, .slot-note {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 4px;
+          width: 100%;
+          padding: 1px 2px;
+          background: var(--plate-deep);
+          color: #FFFFFF;
+          font-size: 12.5px;
+          line-height: 1.4;
           font-weight: 700;
-          letter-spacing: .09em;
-          text-transform: uppercase;
-          color: #B79BC6;
         }
-        .kit { display: block; margin-bottom: 1px; object-fit: contain; }
+        .slot-club, .slot-sub, .slot-note { font-size: 11px; font-weight: 600; }
+        .slot > :last-child:not(.slot-name, .slot-dot) { border-radius: 0 0 6px 6px; }
+        /* Where this one can go: a white ring round the whole player. */
+        .slot.is-swappable { box-shadow: 0 0 0 2px #FFFFFF; }
+        /* The one you chose, and the slot a drag would land on. */
+        .slot.is-selected, .slot.is-over {
+          --plate: #FFD84D;
+          box-shadow: 0 0 0 3px #FFD84D;
+        }
+        /* On the bench: a tinted plate and a quieter shirt. */
+        .slot.is-bench { --plate: #CFE8DA; }
+        .slot.is-bench .kit { opacity: .72; }
+        /* Not a candidate. Still drawn, because "why can't I drop a defender"
+           is answered by seeing the defenders sitting there faded. */
+        .slot.is-dim { opacity: .38; }
+        /* The hole a drag came out of. */
+        .slot.is-dragging { opacity: .3; }
+        .slot.is-locked { --plate: #E9EEEB; }
+        /* Struck through rather than dimmed: his nil has been covered. */
+        .slot.is-subbed .slot-name { text-decoration: line-through; --plate-fg: var(--fg-3); }
+        .slot.is-subbed .kit { opacity: .55; }
+        /* The drop that is still open to you for the week being played. */
+        .slot-note { background: #FFD84D; color: var(--fg); }
         .slot-dot {
-          width: 4px;
-          height: 4px;
+          width: 34px;
+          height: 34px;
+          border: 2px dashed rgba(255, 255, 255, .6);
           border-radius: 50%;
-          background: var(--rule-2);
+        }
+        @media (max-width: 360px) {
+          .pitch-row { gap: 4px; }
+          .slot-name { font-size: 10.5px; }
         }
       `}</style>
     </div>

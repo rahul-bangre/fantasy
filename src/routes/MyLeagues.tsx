@@ -46,7 +46,7 @@ export default function MyLeagues () {
           title={name}
           meta="Your leagues, your draft board, and every point the Premier League gives you."
           aside={
-            <div className="row gap-8 wrap">
+            <div className="row gap-8 wrap head-actions">
               <Link className="btn" to="/new">Create a league</Link>
               <Link className="btn ghost" to="/join">Join with a code</Link>
             </div>

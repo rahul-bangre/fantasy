@@ -6,7 +6,7 @@ import type { Position } from '../lib/types'
 export const PosChip = ({ pos }: { pos: Position }) =>
   <span className={`pos ${pos}`}>{pos}</span>
 
-/** A section heading: small, hard, with a rule running out to the margin. */
+/** A section heading. */
 export function Eyebrow ({ children }: { children: ReactNode }) {
   return <div className="eyebrow-rule"><span className="eyebrow">{children}</span></div>
 }
@@ -20,7 +20,7 @@ export function Eyebrow ({ children }: { children: ReactNode }) {
  * its own. So the context moves underneath, where it reads as the second half
  * of the sentence, and the title gets the top of the page to itself.
  */
-export function PageHead ({ title, meta, aside, below, size = 'compact' }: {
+export function PageHead ({ title, meta, aside, below, size = 'compact', keepMeta = false }: {
   title: ReactNode
   meta?: ReactNode
   aside?: ReactNode
@@ -34,6 +34,8 @@ export function PageHead ({ title, meta, aside, below, size = 'compact' }: {
    * start their content within ~130px; this is how we get there.
    */
   size?: 'display' | 'compact'
+  /** The meta line is a fact rather than an explanation, so phones keep it. */
+  keepMeta?: boolean
 }) {
   if (size === 'display') {
     return (
@@ -53,7 +55,7 @@ export function PageHead ({ title, meta, aside, below, size = 'compact' }: {
             its own wrapping, and must not be clipped: its hit area is taller
             than the type. */}
         <h1 className={typeof title === 'string' ? 'page-title truncate' : 'page-title'}>{title}</h1>
-        {meta && <p className="page-meta">{meta}</p>}
+        {meta && <p className={`page-meta${keepMeta ? ' keep' : ''}`}>{meta}</p>}
         {below && <div className="page-below">{below}</div>}
       </div>
       {aside}
@@ -79,6 +81,33 @@ export function Crest ({ code, size = 20, alt = '' }: {
       width={size} height={size} alt={alt} loading="lazy" decoding="async"
       onError={() => setFailed(true)}
     />
+  )
+}
+
+/**
+ * A club shirt, from FPL's own asset path. A kit belongs to a club, so unlike a
+ * player photo it cannot go stale when he transfers. Goalkeepers wear a
+ * different one, hence the suffix. If the image will not load, a plain shirt
+ * stands in, so a slot never shows a broken-image glyph.
+ */
+export function Kit ({ code, gk = false, size = 34 }: {
+  code: number | null | undefined
+  gk?: boolean
+  size?: number
+}) {
+  const [failed, setFailed] = useState(false)
+  if (!code || failed) {
+    return (
+      <svg className="kit" width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M16 5c2 4 14 4 16 0l11 6 4 11-8 4-3-5v22H12V21l-3 5-8-4 4-11z"
+          fill="#DCE4E0" stroke="#9FB0A8" strokeLinejoin="round" />
+      </svg>
+    )
+  }
+  return (
+    <img className="kit" width={size} height={size} alt="" loading="lazy" decoding="async"
+      src={`https://fantasy.premierleague.com/dist/img/shirts/standard/shirt_${code}${gk ? '_1' : ''}-66.png`}
+      onError={() => setFailed(true)} />
   )
 }
 
@@ -289,7 +318,7 @@ export function GwStepper ({ value, options, onChange }: {
       </button>
       <label className="gw-step-pick">
         <span className="gw-step-label">
-          GW {value}{note && <em>{note}</em>}
+          Gameweek {value}{note && <em>{note}</em>}
           <IconChevron dir="down" size={11} />
         </span>
         <select aria-label="Choose a gameweek" value={value}
@@ -365,6 +394,10 @@ export const IconChevron = ({ dir = 'right', size = 15 }: {
     </svg>
   )
 }
+
+export const IconPlus = () => (
+  <svg viewBox="0 0 24 24" width="18" height="18" {...stroke} strokeWidth={2.2} aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+)
 
 export const IconLock = () => (
   <svg viewBox="0 0 24 24" width="11" height="11" {...stroke}><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 018 0v3" /></svg>

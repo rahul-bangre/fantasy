@@ -13,7 +13,7 @@ const TXN_VERB: Record<Txn['type'], string> = {
 }
 
 export default function Table () {
-  const { league, members, me, currentGw } = useLeague()
+  const { league, members, me, currentGw, isCommissioner } = useLeague()
   const { fail } = useToast()
   const [rows, setRows] = useState<Standing[] | null>(null)
   const [txns, setTxns] = useState<Txn[]>([])
@@ -63,6 +63,10 @@ export default function Table () {
     return by
   }, [scores, league.scoring_start_gw])
 
+  /** This gameweek on its own, best first. */
+  const week = useMemo(() => [...(rows ?? [])].sort((a, b) => b.gw_points - a.gw_points), [rows])
+  const weekTop = Math.max(1, ...week.map(r => r.gw_points))
+
   return (
     <div className="page narrow">
       <PageHead
@@ -71,44 +75,12 @@ export default function Table () {
 
       {rows === null ? <Loading rows={6} /> : (
         <>
-          {/* The leader, set as a block. A two-manager league is two rows in a
-              1440px page, which read as an accident rather than a standing;
-              giving the top of the table its own surface means the screen has
-              a subject however few managers there are. */}
-          {ranked[0] && (
-            <div className="leader">
-              <div>
-                <span className="eyebrow">
-                  {league.status === 'completed' ? 'Champion' : 'Leading'}
-                </span>
-                <h2 className="leader-name">{ranked[0].team_name}</h2>
-                <p className="tiny muted" style={{ marginTop: 4 }}>
-                  {ranked[0].manager_name}
-                  {tied && ' · level on points'}
-                </p>
-              </div>
-              <div style={{ textAlign: 'right' }}>
-                <div className="figure leader-total">{ranked[0].total_points}</div>
-                <span className="eyebrow">Points</span>
-                {/* Two numbers make one total; a leader who is ahead purely on
-                    a prediction bonus should not look like they out-scored
-                    everybody on the pitch. */}
-                {ranked[0].bonus_points > 0 && (
-                  <p className="tiny" style={{ marginTop: 6, color: '#B79BC6' }}>
-                    {ranked[0].squad_points} squad + {ranked[0].bonus_points} predicted
-                  </p>
-                )}
-              </div>
-            </div>
-          )}
-
-          <div className="mt-32">
+          <div>
             <div className="thead">
-              <span style={{ width: 26 }}>#</span>
+              <span style={{ width: 18 }}>#</span>
               <span className="grow">Team</span>
               <span className="spark-head" style={{ width: 96 }}>Form</span>
-              <span style={{ width: 46, textAlign: 'right' }}>GW{currentGw}</span>
-              <span style={{ width: 58, textAlign: 'right' }}>Total</span>
+              <span className="stand-total">Total</span>
             </div>
             <ul>
               {ranked.map(r => (
@@ -122,11 +94,9 @@ export default function Table () {
                     to={r.member_id === me.id
                       ? `/l/${league.id}/team`
                       : `/l/${league.id}/team/${r.member_id}`}>
-                    {/* Position and total are the two numbers anyone reads a
-                        table for, so they are the two that get set large. */}
-                    <span className="figure" style={{
-                      width: 26, fontSize: 21,
-                      color: r.rank === 1 ? 'var(--gold)' : 'var(--fg-3)'
+                    <span className="num" style={{
+                      width: 18, fontSize: 16, fontWeight: 700,
+                      color: r.rank === 1 ? 'var(--uv)' : 'var(--fg-3)'
                     }}>{r.rank}</span>
                     <span className="grow" style={{ minWidth: 0 }}>
                       <span className="name truncate" style={{ display: 'block' }}>
@@ -134,20 +104,32 @@ export default function Table () {
                       </span>
                       <span className="tiny muted truncate">
                         {r.manager_name}
+                        {r.rank === 1 && league.status === 'completed' && ' · Champion'}
                         {r.bonus_points > 0 && ` · +${r.bonus_points} predicted`}
                       </span>
                     </span>
-                    <Sparkline values={trend.get(r.member_id) ?? []} />
-                    <span className="num small muted" style={{ width: 46, textAlign: 'right' }}>
-                      {r.gw_points}
-                    </span>
-                    <span className="figure" style={{ width: 62, textAlign: 'right', fontSize: 21 }}>
-                      {r.total_points}
+                    <Sparkline values={(trend.get(r.member_id) ?? []).slice(-8)} />
+                    <span className="stand-total num">
+                      <b>{r.total_points}</b>
+                      <span className="tiny muted">+{r.gw_points}</span>
                     </span>
                   </Link>
                 </li>
               ))}
             </ul>
+          </div>
+
+          <div className="mt-32">
+            <Eyebrow>Points in gameweek {currentGw}</Eyebrow>
+            <div className="card week-bars">
+              {week.map(r => (
+                <div key={r.member_id} className={`week-bar${r.member_id === me.id ? ' is-you' : ''}`}>
+                  <span className="truncate">{r.team_name}</span>
+                  <i style={{ width: `${Math.max(0, r.gw_points) / weekTop * 100}%` }} />
+                  <b className="num">{r.gw_points}</b>
+                </div>
+              ))}
+            </div>
           </div>
 
           {tied && (
@@ -187,6 +169,12 @@ export default function Table () {
             ))}
           </ul>
         )}
+      </div>
+
+      {/* The header has no room for these below a desktop width. */}
+      <div className="league-links">
+        <Link to="/rules">Rules</Link>
+        {isCommissioner && <Link to={`/l/${league.id}/commissioner`}>Commissioner</Link>}
       </div>
     </div>
   )

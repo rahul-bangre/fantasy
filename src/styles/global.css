@@ -1,93 +1,84 @@
 /* ==========================================================================
-   THE DRAFT — design system
+   Gaffer: the design system
 
-   A football weekly printed in ultraviolet ink on black newsprint.
+   A light, quiet app around one loud thing: a green pitch.
 
-   Three commitments, and everything else follows from them:
-
-   1. Structure is drawn with hairlines and flat blocks, never with glow.
-      There is not one radial wash, coloured halo or gradient in this file.
-      A dark UI that reads as "lit" is the single most tired tell in software;
-      this one reads as *printed*, which is what a results page should be.
-   2. Type carries the voice. One family — Archivo — at two widths: heavily
-      condensed caps for anything that shouts, normal width for everything you
-      actually read. The width axis is the second typeface.
-   3. Colour is a role, not decoration. Ultraviolet is the app talking to you
-      (act here, this is selected). Crimson means live or irreversible. Green
-      means available, gold means top of the table. Nothing else gets any.
+   1. The pitch is the hero. It is the only large block of colour, so your team
+      is the first thing you see. Everything else is white cards on cool grey.
+   2. One typeface, Onest, in sentence case. Size and weight do the shouting;
+      there are no tracked-out capitals.
+   3. Colour is a role. Green is the app talking to you (act here, this is
+      selected). Red means live or irreversible, gold means a warning.
    ========================================================================== */
 
-/* Archivo, by Omnibus-Type — SIL Open Font License 1.1. One variable file per
-   subset, carrying both the weight and the width axis; `font-display: swap`
-   so a slow font never blanks the page. latin-ext is not optional here:
-   Ødegaard, Šeško, Milenković and Aït-Nouri all live outside latin-1. */
+/* Onest, SIL Open Font License 1.1. One variable file per subset;
+   `font-display: swap` so a slow font never blanks the page. latin-ext is not
+   optional here: Šeško, Milenković and others live outside latin-1. */
 @font-face {
-  font-family: 'Archivo';
+  font-family: 'Onest';
   font-style: normal;
-  font-weight: 400 800;
-  font-stretch: 75% 100%;
+  font-weight: 100 900;
   font-display: swap;
-  src: url('/fonts/archivo-latin.woff2') format('woff2');
+  src: url('/fonts/onest-latin.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
     U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
     U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'Archivo';
+  font-family: 'Onest';
   font-style: normal;
-  font-weight: 400 800;
-  font-stretch: 75% 100%;
+  font-weight: 100 900;
   font-display: swap;
-  src: url('/fonts/archivo-latin-ext.woff2') format('woff2');
+  src: url('/fonts/onest-latin-ext.woff2') format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
     U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
     U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 :root {
-  /* ---- ground ----
-     Near-black with the faintest plum cast, so the purple family sits on it
-     as ink on stock rather than as light on glass. */
-  --stock-0:  #08070A;   /* page */
-  --stock-1:  #0E0C11;   /* inset — inputs, wells */
-  --stock-2:  #151219;   /* raised — surfaces, hover */
-  --stock-3:  #1D1922;   /* raised further — chips, toasts */
+  /* ---- ground ---- */
+  --stock-0:  #F1F4F6;   /* page */
+  --stock-1:  #F7F9F9;   /* inset: wells inside a card */
+  --stock-2:  #FFFFFF;   /* raised: cards, sheets, the header */
+  --stock-3:  #EDF2F0;   /* hover, chips */
+  --track:    #E2E8E6;   /* the groove a segmented control sits in */
 
-  /* ---- structure ----
-     Two weights of hairline. Everything is built out of these. */
-  --rule:   #272231;
-  --rule-2: #3A3347;
+  /* ---- structure ---- */
+  --rule:   #E4EAE7;
+  --rule-2: #C8D2CD;
 
   /* ---- type ---- */
-  --fg:     #F3F0F6;
-  --fg-2:   #ABA2B5;
-  --fg-3:   #8C8398;   /* still 5.1:1 on --stock-2; "quiet" is not "unreadable" */
+  --fg:     #13211C;
+  --fg-2:   #46554F;
+  --fg-3:   #5A6963;   /* 5:1 on the page; "quiet" is not "unreadable" */
 
-  /* ---- ultraviolet: the app's own voice ----
-     Sitting at ~295° rather than the usual 265°, which is the difference
-     between Premier League aubergine and every generated dashboard on earth.
-     One hue, and only as flat fill — no gradients, no glow. */
-  --uv-block: #2A0733;   /* flat block fill — the hero surface */
-  --uv-line:  #5C2172;   /* the block's edge */
-  --uv:       #A03FD8;   /* THE accent: every primary fill, rule and mark */
-  --uv-lift:  #CE8CFF;   /* the same hue lifted, for marks on the block fill */
-  --uv-ink:   #FFFFFF;   /* type on the accent fill — 5.0:1 on --uv, AA */
-  --uv-sel:   #1F0F2B;   /* flat selection wash — opaque, so it never stacks */
+  /* ---- green: the app's own voice ----
+     Still named --uv from the violet it replaced, so no screen had to be
+     renamed to change colour. */
+  --uv-block: #E1F3E9;   /* tinted block */
+  --uv-line:  #B4DDC6;   /* the block's edge */
+  --uv:       #0A7A4A;   /* THE accent: every primary fill and mark */
+  --uv-lift:  #08653D;   /* the same green for links and hover */
+  --uv-ink:   #FFFFFF;
+  --uv-sel:   #E3F4EA;   /* selected row */
+  --uv-soft:  #3C6350;   /* quiet type on a tinted block */
 
-  /* There used to be a pale lilac for button fills and a softer lilac for
-     purple-as-type. Four tints of one hue meant the primary button read as the
-     same material as decorative text, so nothing announced itself as the
-     action. One violet now carries every job; separation comes from weight,
-     scale and the neutral greys, not from a fourth tint. */
+  /* ---- the pitch ---- */
+  --grass:      #138A55;
+  --grass-2:    #107F4D;
+  --grass-line: rgba(255, 255, 255, .38);
+  --plate-deep: #0B3F28;
 
   /* ---- state, and only state ---- */
-  --live:      #FF3D71;  /* live, urgent, irreversible */
-  --live-deep: #3A0417;
-  --live-ink:  #2B0210;
-  --up:        #25D98C;  /* available, accepted */
-  --up-deep:   #06251A;
-  --gold:      #E5B84B;  /* top of the table */
-  --gold-deep: #2A1F06;
+  --live:      #C9213F;  /* live, urgent, irreversible */
+  --live-deep: #FDEBEE;
+  --live-line: #F2BDC6;
+  --live-ink:  #FFFFFF;
+  --up:        #0A7A4A;
+  --up-deep:   #E3F4EA;
+  --gold:      #8A6100;
+  --gold-deep: #FFF5DA;
+  --gold-line: #EBD594;
 
   /* ---- compatibility aliases -------------------------------------------
      Screens still name colours from the previous palette in inline styles.
@@ -107,20 +98,16 @@
   --green: var(--up);      --green-2: var(--up);      --green-tint: var(--up-deep);
   --gold-tint: var(--gold-deep);
 
-  /* ---- type ----
-     Archivo carries a width axis, so display and UI are the same face at two
-     very different widths. One request, two voices, nothing to mismatch. */
-  --font: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif;
+  /* ---- type ---- */
+  --font: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif;
   --font-body: var(--font);
   --font-display: var(--font);
   --font-mono: var(--font);
 
-  /* ---- geometry ----
-     Nearly square. A 12px radius on everything is what makes a UI read as
-     assembled from a component library; 3px reads as printed. */
-  --r:    3px;
-  --r-sm: 2px;
-  --r-lg: 4px;
+  /* ---- geometry ---- */
+  --r:    16px;
+  --r-sm: 10px;
+  --r-lg: 20px;
   --radius: var(--r); --radius-sm: var(--r-sm); --radius-lg: var(--r-lg);
 
   /* ---- rhythm ----
@@ -136,12 +123,11 @@
   /* Exponential ease-out. Never bounce, never elastic. */
   --ease: cubic-bezier(.16, 1, .3, 1);
 
-  /* Elevation is offset plus blur, and it is neutral. Overlays only — a
-     hairline border and a wide shadow on the same element is the other
-     generated-UI signature, so surfaces get one or the other, never both. */
-  --lift: 0 18px 40px -16px rgba(0, 0, 0, .9);
+  /* Cards sit a hair off the page; only overlays really float. */
+  --card: 0 1px 2px rgba(19, 33, 28, .08);
+  --lift: 0 18px 44px -12px rgba(19, 33, 28, .3);
 
-  color-scheme: dark;
+  color-scheme: light;
   accent-color: var(--uv);
 }
 
@@ -192,35 +178,23 @@ input, textarea { caret-color: var(--uv-lift); }
 ::-webkit-scrollbar { width: 11px; height: 11px; }
 ::-webkit-scrollbar-track { background: var(--stock-0); }
 ::-webkit-scrollbar-thumb { background: var(--rule-2); border: 3px solid var(--stock-0); }
-::-webkit-scrollbar-thumb:hover { background: #4C4459; }
+::-webkit-scrollbar-thumb:hover { background: #9FB0A8; }
 * { scrollbar-color: var(--rule-2) var(--stock-0); }
 
-/* ---------------------------------------------------------- typography ---
-
-   Two voices from one family. Display is condensed to 78% and set in caps at
-   800 — the width axis does what a second display face would, without the
-   second request or the risk of a mismatched pairing. Reading sizes stay at
-   normal width where Archivo is a plain, quiet grotesque.
-   -------------------------------------------------------------------------- */
+/* ---------------------------------------------------------- typography --- */
 
 .h1 {
-  font-family: var(--font);
-  font-stretch: 78%;
-  font-weight: 800;
-  text-transform: uppercase;
-  font-size: clamp(40px, 7.4vw, 68px);
-  line-height: .9;
-  letter-spacing: .002em;   /* condensed caps want air, not crushing */
+  font-weight: 750;
+  font-size: clamp(36px, 6vw, 58px);
+  line-height: 1.04;
+  letter-spacing: -.035em;
 }
 
 .h2 {
-  font-family: var(--font);
-  font-stretch: 82%;
-  font-weight: 800;
-  text-transform: uppercase;
-  font-size: clamp(24px, 3.6vw, 34px);
-  line-height: .98;
-  letter-spacing: .006em;
+  font-weight: 700;
+  font-size: clamp(22px, 3.2vw, 30px);
+  line-height: 1.12;
+  letter-spacing: -.025em;
 }
 
 .h3 {
@@ -230,33 +204,19 @@ input, textarea { caret-color: var(--uv-lift); }
   letter-spacing: -.014em;
 }
 
-/* Section heading — a real heading, set small and hard, with a rule running
-   out to the margin. Not a kicker: nothing sits under it but its own list. */
+/* Section heading, in sentence case. */
 .eyebrow {
-  font-family: var(--font);
-  font-stretch: 88%;
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: .1em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--fg-2);
 }
 a.eyebrow, button.eyebrow { transition: color .16s var(--ease); }
 a.eyebrow:hover, button.eyebrow:hover { color: var(--fg); }
 
 .eyebrow-rule {
-  display: flex;
-  align-items: center;
-  gap: var(--s-3);
-  margin-bottom: var(--s-4);
+  margin-bottom: var(--s-3);
 }
-.eyebrow-rule::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--rule);
-}
-.eyebrow-rule .eyebrow { color: var(--fg); }
+.eyebrow-rule .eyebrow { font-size: 16px; font-weight: 650; letter-spacing: -.01em; color: var(--fg); }
 
 /* The opening block of every screen. Generous above so the title clears the
    masthead, tighter below so it binds to what it introduces. */
@@ -290,14 +250,12 @@ a.eyebrow:hover, button.eyebrow:hover { color: var(--fg); }
   letter-spacing: -.01em;
 }
 
-/* Big figures — the clock, a score, an invite code. Condensed so six digits
-   still fit a phone, and set solid. */
+/* Big figures — the clock, a score, an invite code. Tight, and set solid. */
 .figure {
-  font-stretch: 80%;
-  font-weight: 800;
+  font-weight: 750;
   font-variant-numeric: tabular-nums lining-nums;
-  line-height: .88;
-  letter-spacing: -.01em;
+  line-height: .95;
+  letter-spacing: -.04em;
 }
 
 .muted { color: var(--fg-3); }
@@ -313,10 +271,9 @@ a.eyebrow:hover, button.eyebrow:hover { color: var(--fg); }
 }
 @media (min-width: 880px) {
   .page { padding-bottom: var(--s-8); }
-  /* Measured, not estimated, and deliberately a pixel short of the real 87px:
-     anything that sticks below the masthead should tuck under its rule rather
-     than leave a hairline gap for rows to scroll through. */
-  :root { --head-h: 86px; }
+  /* A pixel short of the real 65: anything that sticks below the header
+     should tuck under its rule rather than leave a gap. */
+  :root { --head-h: 64px; }
 }
 
 .page.narrow { max-width: 820px; }
@@ -327,21 +284,10 @@ a.eyebrow:hover, button.eyebrow:hover { color: var(--fg); }
    this is what says "there is more of this below". */
 .scroll-pane {
   max-height: min(62vh, 560px);
-  /* .list-row is 12px wider than its column on each side, so the hover wash
-     runs past the text rather than boxing it. A scrolling pane clips that
-     bleed, and the right-hand number ends up flush against the cut — the
-     "last season" column looked shaved off. Padding the pane by the same 12px
-     and pulling it back with a negative margin gives the bleed somewhere to go
-     without moving anything. */
-  padding: 0 12px;
-  margin: 0 -12px;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  /* No fade-out mask: a soft gradient edge on a hard-edged UI reads as a
-     smudge. The pane is bounded by its own hairline instead. */
-  border-bottom: 1px solid var(--rule);
 }
 @media (min-width: 940px) { .scroll-pane { max-height: calc(100vh - 300px); } }
 
@@ -365,23 +311,21 @@ a.eyebrow:hover, button.eyebrow:hover { color: var(--fg); }
 
 .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* ------------------------------------------------------------ masthead ---
-   Solid, not glass. A blurred translucent bar is a decoration; a black bar
-   with one hard rule under it is a masthead. */
+/* ------------------------------------------------------------ masthead --- */
 
 .masthead {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: var(--stock-0);
-  border-bottom: 1px solid var(--rule-2);
+  background: var(--stock-2);
+  border-bottom: 1px solid var(--rule);
   padding-top: env(safe-area-inset-top);
 }
 
 .masthead-inner {
   max-width: var(--page);
   margin: 0 auto;
-  padding: 12px var(--gut);
+  padding: 8px var(--gut);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -390,12 +334,10 @@ a.eyebrow:hover, button.eyebrow:hover { color: var(--fg); }
 }
 
 .wordmark {
-  font-stretch: 76%;
-  font-size: 21px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: .022em;
-  line-height: 1;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1.2;
   display: inline-flex;
   align-items: baseline;
   gap: 7px;
@@ -414,6 +356,10 @@ a.eyebrow:hover, button.eyebrow:hover { color: var(--fg); }
   width: 30px;
   height: 30px;
   margin-left: -7px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
   font-size: 17px;
   color: var(--fg-3);
   border-radius: var(--r-sm);
@@ -424,15 +370,12 @@ a.eyebrow:hover, button.eyebrow:hover { color: var(--fg); }
 /* Sits beside the league name: what state this league is in, said quietly. */
 .status-tag {
   flex: none;
-  padding: 3px 8px;
-  border: 1px solid var(--rule-2);
-  border-radius: var(--r-sm);
-  font-stretch: 88%;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: var(--fg-3);
+  padding: 3px 9px;
+  border-radius: 9px;
+  background: var(--stock-3);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg-2);
 }
 
 /* The account control yields to the league name as the bar gets narrower:
@@ -453,43 +396,48 @@ a.eyebrow:hover, button.eyebrow:hover { color: var(--fg); }
   border-radius: var(--r-sm);
   background: var(--live);
   color: var(--live-ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0;
   flex: none;
 }
 
-/* Desktop tabs: an underline, not a glowing pill. */
+/* Desktop tabs share the header's one row: league, tabs, account. */
 .tabs-desktop { display: none; }
 @media (min-width: 880px) {
-  .tabs-desktop {
-    display: flex;
-    gap: var(--s-5);
-    max-width: var(--page);
-    margin: 0 auto;
-    padding: 0 var(--gut);
-  }
+  .masthead-inner { min-height: 64px; }
+  .tabs-desktop { display: flex; flex: none; gap: 2px; }
   .tabs-desktop a {
-    position: relative;
-    padding: 0 0 11px;
-    font-stretch: 88%;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: .1em;
-    text-transform: uppercase;
-    color: var(--fg-3);
-    transition: color .16s var(--ease);
+    padding: 8px 14px;
+    border-radius: var(--r-sm);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--fg-2);
+    transition: color .16s var(--ease), background .16s var(--ease);
   }
-  .tabs-desktop a:hover { color: var(--fg-2); }
-  .tabs-desktop a.active { color: var(--fg); }
-  .tabs-desktop a.active::after {
-    content: '';
-    position: absolute;
-    left: 0; right: 0; bottom: -1px;
-    height: 2px;
-    background: var(--uv-lift);
-  }
+  .tabs-desktop a:hover { background: var(--stock-3); }
+  .tabs-desktop a.active { background: var(--fg); color: #FFFFFF; }
 }
+.masthead-end { display: flex; align-items: center; justify-content: flex-end; gap: var(--s-4); flex: none; }
+.masthead-link { display: none; font-size: 13px; font-weight: 550; color: var(--fg-2); }
+.masthead-link:hover, .masthead-link.active { color: var(--fg); }
+/* League name and account take equal shares, so the tabs sit dead centre. */
+@media (min-width: 1080px) {
+  .masthead-link { display: inline; }
+  .masthead-inner.has-tabs > .grow, .masthead-inner.has-tabs > .masthead-end { flex: 1 1 0; }
+}
+
+/* Table, Predict and Draft live together under League. */
+.league-nav {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--s-4) var(--gut) 0;
+}
+.league-nav.is-wide { max-width: var(--page); }
+.league-nav .seg { width: 100%; }
+@media (min-width: 640px) { .league-nav .seg { width: 340px; } }
+.league-links { display: flex; gap: var(--s-4); margin-top: var(--s-6); font-size: 14.5px; font-weight: 600; color: var(--uv-lift); }
+@media (min-width: 1080px) { .league-links { display: none; } }
 
 .tabbar {
   position: fixed;
@@ -498,8 +446,8 @@ a.eyebrow:hover, button.eyebrow:hover { color: var(--fg); }
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
-  background: var(--stock-0);
-  border-top: 1px solid var(--rule-2);
+  background: var(--stock-2);
+  border-top: 1px solid var(--rule);
   padding-bottom: env(safe-area-inset-bottom);
 }
 @media (min-width: 880px) { .tabbar { display: none; } }
@@ -511,41 +459,21 @@ a.eyebrow:hover, button.eyebrow:hover { color: var(--fg); }
   justify-content: center;
   gap: 5px;
   height: 58px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .07em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 550;
   color: var(--fg-3);
   position: relative;
   transition: color .16s var(--ease);
   -webkit-tap-highlight-color: transparent;
 }
-.tabbar a.active { color: var(--fg); }
-.tabbar a.active::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 2px;
-  background: var(--uv-lift);
-}
-/* Seven tabs is the most this bar is asked to carry, and at 320px their labels
-   add up to fractionally more than the screen. A hair off the type keeps the
-   row on one line rather than letting it scroll sideways. */
-@media (max-width: 360px) {
-  .tabbar a { font-size: 9.5px; letter-spacing: .04em; gap: 4px; }
-}
-/* Between there and a large phone the row fits, but only just: "PLAYERS" and
-   "TRADES" sat a pixel apart and read as one word. */
-@media (min-width: 361px) and (max-width: 430px) {
-  .tabbar a { font-size: 10px; letter-spacing: .04em; }
-}
-
-.tabbar svg { width: 19px; height: 19px; }
+.tabbar a.active { color: var(--uv); font-weight: 650; }
+.tabbar svg { width: 22px; height: 22px; }
 .tabbar .dot {
   position: absolute;
   top: 9px; left: 50%;
   margin-left: 9px;
-  width: 6px; height: 6px;
+  width: 7px; height: 7px;
+  border-radius: 50%;
   background: var(--live);
 }
 
@@ -553,23 +481,21 @@ a.eyebrow:hover, button.eyebrow:hover { color: var(--fg); }
 
 .card {
   background: var(--stock-2);
-  border: 1px solid var(--rule);
   border-radius: var(--r);
-  transition: border-color .16s var(--ease), background .16s var(--ease);
+  box-shadow: var(--card);
+  transition: background .16s var(--ease);
 }
-a.card:hover, button.card:hover { border-color: var(--rule-2); background: var(--stock-3); }
+a.card:hover, button.card:hover { background: var(--stock-3); }
 
 .card-pad { padding: var(--s-4); }
 @media (min-width: 640px) { .card-pad { padding: var(--s-5); } }
 
-/* The hero block. One flat colour, one edge. Where the old sheet reached for
-   a gradient and a halo, this reaches for a block of ink — which is louder,
-   cheaper to render, and impossible to mistake for a template. */
+/* The block a screen opens on when it has something urgent to say. */
 .slab {
   position: relative;
   background: var(--stock-2);
   border: 1px solid var(--rule);
-  border-radius: var(--r);
+  border-radius: var(--r-lg);
   padding: var(--s-5);
   overflow: hidden;
 }
@@ -580,34 +506,28 @@ a.card:hover, button.card:hover { border-color: var(--rule-2); background: var(-
   border-color: var(--uv-line);
 }
 .slab.green .muted,
-.slab.green .eyebrow { color: #B79BC6; }   /* tinted from the surface, never grey */
+.slab.green .eyebrow { color: var(--uv-soft); }
 
 .slab.red {                         /* live, or about to be irreversible */
   background: var(--live-deep);
-  border-color: #7A1234;
+  border-color: var(--live-line);
 }
-.slab.red .muted, .slab.red .eyebrow { color: #D79AAB; }
+.slab.red .muted, .slab.red .eyebrow { color: #8C3547; }
 
 /* A ghost button on a coloured block has to take its edge from that block —
    the neutral hairline it uses on black disappears completely here. */
 .slab.green .btn.ghost, .slab.red .btn.ghost {
-  border-color: rgba(255, 255, 255, .26);
+  border-color: var(--rule-2);
   color: var(--fg);
 }
 .slab.green .btn.ghost:hover:not(:disabled),
 .slab.red .btn.ghost:hover:not(:disabled) {
-  background: rgba(255, 255, 255, .09);
-  border-color: rgba(255, 255, 255, .45);
+  background: rgba(255, 255, 255, .6);
+  border-color: var(--fg-3);
 }
 
-/* Corner ticks — a printer's registration mark, framing the landing hero. */
-/* The hero used to carry faint corner registration marks. They were too
-   quiet to read as a deliberate grid and too visible to ignore, so they
-   just looked like dust. Cut rather than half-committed. */
-
 /* ------------------------------------------------------------- buttons ---
-   Squared, flat, and set in tracked caps. The primary is a pale lilac plate
-   with near-black type on it: 14.6:1, and it needs no glow to be found. */
+   Rounded and flat. */
 
 .btn {
   --btn-bg: var(--uv);
@@ -617,40 +537,37 @@ a.card:hover, button.card:hover { border-color: var(--rule-2); background: var(-
   justify-content: center;
   gap: var(--s-2);
   min-height: 44px;
-  padding: 0 20px;
+  padding: 0 18px;
   background: var(--btn-bg);
   color: var(--btn-fg);
   border: 1px solid transparent;
   border-radius: var(--r-sm);
-  font-stretch: 90%;
-  font-size: 12.5px;
-  font-weight: 700;
-  letter-spacing: .085em;
-  text-transform: uppercase;
+  font-size: 14.5px;
+  font-weight: 650;
   cursor: pointer;
   white-space: nowrap;
   transition: background .16s var(--ease), color .16s var(--ease),
               border-color .16s var(--ease);
   -webkit-tap-highlight-color: transparent;
 }
-.btn:hover:not(:disabled)  { background: #FFFFFF; }
-.btn:active:not(:disabled) { background: #D6BEE8; }
-.btn:disabled { opacity: .3; cursor: not-allowed; }
+.btn:hover:not(:disabled)  { background: var(--uv-lift); }
+.btn:active:not(:disabled) { background: #064F30; }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
 
 .btn.block { width: 100%; }
-.btn.sm    { min-height: 34px; padding: 0 13px; font-size: 11px; letter-spacing: .09em; }
-.btn.lg    { min-height: 52px; padding: 0 28px; font-size: 13px; }
+.btn.sm    { min-height: 36px; padding: 0 14px; font-size: 13px; }
+.btn.lg    { min-height: 52px; padding: 0 28px; font-size: 15.5px; }
 
 .btn.ghost {
-  --btn-bg: transparent;
+  --btn-bg: var(--stock-2);
   --btn-fg: var(--fg);
   border-color: var(--rule-2);
 }
-.btn.ghost:hover:not(:disabled) { background: var(--stock-2); border-color: #4C4459; }
-.btn.ghost:active:not(:disabled) { background: var(--stock-3); }
+.btn.ghost:hover:not(:disabled) { background: var(--stock-3); }
+.btn.ghost:active:not(:disabled) { background: var(--track); }
 
 .btn.danger { --btn-bg: var(--live); --btn-fg: var(--live-ink); }
-.btn.danger:hover:not(:disabled) { background: #FF6489; }
+.btn.danger:hover:not(:disabled) { background: #A81833; }
 
 /* Text-only. Underlines on hover, because a control that only changes colour
    is a control you have to guess at. */
@@ -659,20 +576,14 @@ a.card:hover, button.card:hover { border-color: var(--rule-2); background: var(-
   --btn-fg: var(--fg-2);
   min-height: 32px;
   padding: 0 2px;
-  font-stretch: 100%;
-  font-weight: 600;
-  font-size: 12.5px;
-  letter-spacing: .01em;
-  text-transform: none;
-  border-radius: var(--r-sm);
+  font-weight: 550;
+  font-size: 13.5px;
 }
 .btn.quiet:hover:not(:disabled) {
   --btn-fg: var(--fg);
   background: transparent;
   text-decoration: underline;
   text-underline-offset: 3px;
-  text-decoration-thickness: 1px;
-  text-decoration-color: var(--rule-2);
 }
 
 /* --------------------------------------------------------------- forms --- */
@@ -680,19 +591,16 @@ a.card:hover, button.card:hover { border-color: var(--rule-2); background: var(-
 .field { display: flex; flex-direction: column; gap: 7px; }
 
 .label {
-  font-stretch: 88%;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: var(--fg-3);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg-2);
 }
 
 .input {
   width: 100%;
   min-height: 46px;
   padding: 11px 14px;
-  background: var(--stock-1);
+  background: var(--stock-2);
   border: 1px solid var(--rule-2);
   border-radius: var(--r-sm);
   color: var(--fg);
@@ -700,7 +608,7 @@ a.card:hover, button.card:hover { border-color: var(--rule-2); background: var(-
   font-weight: 450;
   transition: border-color .16s var(--ease), background .16s var(--ease);
 }
-.input:hover { border-color: #4C4459; }
+.input:hover { border-color: #9FB0A8; }
 .input:focus {
   outline: 2px solid var(--uv-lift);
   outline-offset: -1px;
@@ -725,11 +633,11 @@ a.card:hover, button.card:hover { border-color: var(--rule-2); background: var(-
   height: 20px;
   padding: 0 5px;
   border: 1px solid var(--rule-2);
-  border-radius: var(--r-sm);
+  border-radius: 6px;
   background: var(--stock-2);
   color: var(--fg-3);
   font-family: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   pointer-events: none;
 }
@@ -738,11 +646,10 @@ a.card:hover, button.card:hover { border-color: var(--rule-2); background: var(-
 @media (hover: none) { .search kbd { display: none; } }
 
 .input.code {
-  font-stretch: 80%;
   font-size: 30px;
   font-weight: 800;
-  letter-spacing: .3em;
-  text-indent: .3em;
+  letter-spacing: .22em;
+  text-indent: .22em;
   text-align: center;
   text-transform: uppercase;
   min-height: 64px;
@@ -760,38 +667,29 @@ a.card:hover, button.card:hover { border-color: var(--rule-2); background: var(-
   min-width: 38px;
   height: 22px;
   padding: 0 6px;
-  border-radius: var(--r-sm);
-  font-stretch: 86%;
-  font-size: 11px;
+  border-radius: 6px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: .07em;
   border: 1px solid var(--rule-2);
   background: var(--stock-2);
   color: var(--fg-2);
 }
 /* Goalkeepers are the one position you can't substitute across, so they get
    the one differentiator. */
-.pos.GK { color: var(--fg); border-color: #4C4459; background: var(--stock-3); }
+.pos.GK { color: var(--fg); border-color: #9FB0A8; background: var(--stock-3); }
 /* The flex isn't a position, it's a slot you decide. Drawn as the outline of a
    chip rather than a filled one. */
 .pos.FLEX { border-style: dashed; background: transparent; color: var(--fg-3); }
 
 .club {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
   color: var(--fg-3);
-  letter-spacing: .09em;
-  text-transform: uppercase;
 }
 
 /* ---------------------------------------------------------- live cues ---- */
 
-/* No pulsing dot. A solid crimson plate is louder than an animation, and it
-   doesn't twitch in the corner of your eye while you're reading a table. */
-/* A status label, not an alarm. This used to be a solid pink block sitting
-   next to the league name, which made the least important thing on the page
-   the loudest — louder than the clock it was describing. Pink is now reserved
-   for the clock itself; here it shrinks to a single dot. */
+/* A status label, not an alarm: one red dot, and no pulsing. */
 .live {
   display: inline-flex;
   align-items: center;
@@ -800,11 +698,8 @@ a.card:hover, button.card:hover { border-color: var(--rule-2); background: var(-
   border: 1px solid var(--rule-2);
   border-radius: var(--r-sm);
   color: var(--fg-2);
-  font-stretch: 88%;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: .1em;
-  text-transform: uppercase;
 }
 .live::before {
   content: '';
@@ -818,28 +713,36 @@ a.card:hover, button.card:hover { border-color: var(--rule-2); background: var(-
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--fg-3);
 }
 
 /* -------------------------------------------------------------- lists ----
+   Every list is one white card, its rows divided by hairlines. */
 
-   Rows are ruled, not boxed. Sixteen bordered cards in a column is sixteen
-   times the visual noise of sixteen ruled lines, and it reads worse. */
-
-.list { border-top: 1px solid var(--rule); }
+.list, .thead + ul, .trade-list {
+  background: var(--stock-2);
+  border-radius: var(--r);
+  box-shadow: var(--card);
+}
+.list > :last-child .list-row, .list > .list-row:last-child,
+.thead + ul > :last-child .list-row, .thead + ul > .list-row:last-child,
+.list > :last-child .row-aside, .thead + ul > :last-child .star { border-bottom: 0; }
+.list > :first-child .list-row, .list > .list-row:first-child,
+.thead + ul > :first-child .list-row { border-top-left-radius: var(--r); border-top-right-radius: var(--r); }
+.list > :last-child .list-row, .list > .list-row:last-child,
+.thead + ul > :last-child .list-row { border-bottom-left-radius: var(--r); border-bottom-right-radius: var(--r); }
+/* A sheet is already a white card; its lists only need an edge. */
+.sheet .list { box-shadow: 0 0 0 1px var(--rule); }
+/* The ring is drawn inside the row, where the next row can't cover it. */
+.list-row:focus-visible { outline-offset: -3px; }
 
 .list-row {
   display: flex;
   align-items: center;
-  gap: var(--s-2);
-  width: calc(100% + 24px);
-  /* Tighter than it was. A row carrying a badge, a name, a club and two
-     numbers was 66px tall; Kalshi fits a whole market with two outcomes in
-     roughly twice that. Denser means more of the board on screen at once,
-     which is the entire job of these lists. */
-  padding: 9px 12px;
-  margin: 0 -12px;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 14px;
   border: 0;
   border-bottom: 1px solid var(--rule);
   border-radius: 0;
@@ -849,38 +752,26 @@ a.card:hover, button.card:hover { border-color: var(--rule-2); background: var(-
   transition: background .14s var(--ease);
 }
 button.list-row, a.list-row { cursor: pointer; }
-button.list-row:hover:not(:disabled), a.list-row:hover { background: var(--stock-2); }
+button.list-row:hover:not(:disabled), a.list-row:hover { background: var(--stock-1); }
 .list-row.is-disabled { opacity: .58; }   /* a locked row still shows real points */
 
-/* Selection is a flat opaque wash plus a hairline marker. Translucent washes
-   stack unpredictably on hover and make contrast a function of what's behind
-   them; an opaque one is always the colour you specified. */
-.list-row.is-selected {
-  background: var(--uv-sel);
-  box-shadow: inset 1px 0 0 var(--uv-lift);
-}
+.list-row.is-selected { background: var(--uv-sel); }
 .list-row.is-selected .name { color: var(--fg); }
 
-/* The most recent thing to happen, and the row that is you. Both are the
-   Von Restorff case: in a column of near-identical rows, the one that differs
-   is the one the eye finds without being told where to look. Kept to a
-   hairline and a shade so the list still reads as a list. */
+/* You, in a column of near-identical rows. */
 .list-row.is-latest,
-.list-row.is-you {
-  background: var(--stock-2);
-  box-shadow: inset 1px 0 0 var(--uv-lift);
-}
-a.list-row.is-you:hover { background: var(--stock-3); }
+.list-row.is-you { background: var(--uv-sel); }
+a.list-row.is-you:hover, button.list-row.is-you:hover:not(:disabled) { background: var(--uv-block); }
 
-.name { font-weight: 600; font-size: 14.5px; letter-spacing: -.012em; }
+.name { font-weight: 600; font-size: 15px; letter-spacing: -.012em; }
 
 .pick-row { display: flex; align-items: stretch; }
-.pick-row .list-row { margin-right: -12px; }
+.pick-row .list-row { min-width: 0; }
 
 /* A row whose own controls live beside the hit target rather than inside it.
    The aside carries the rule so the row still reads as one ruled line. */
 .row-with-aside { display: flex; align-items: stretch; }
-.row-with-aside .list-row { flex: 1; min-width: 0; width: auto; margin-right: 0; }
+.row-with-aside .list-row { flex: 1; min-width: 0; width: auto; }
 
 /* The line of facts under a name. Each fact stays whole and the line wraps
    between them: squeezed into one line on a narrow phone, "Sun 3:30 PM" broke
@@ -893,8 +784,7 @@ a.list-row.is-you:hover { background: var(--stock-3); }
   display: flex;
   align-items: center;
   gap: 2px;
-  padding: 0 12px 0 8px;
-  margin-right: -12px;
+  padding: 0 10px 0 4px;
   border-bottom: 1px solid var(--rule);
 }
 
@@ -918,10 +808,9 @@ a.list-row.is-you:hover { background: var(--stock-3); }
 
 .star {
   flex: none;
-  width: 34px;
+  width: 40px;
   display: grid;
   place-items: center;
-  margin-left: -12px;
   border: 0;
   border-bottom: 1px solid var(--rule);
   background: none;
@@ -942,15 +831,10 @@ a.list-row.is-you:hover { background: var(--stock-3); }
   z-index: 5;
   background: var(--stock-0);
   display: flex;
-  gap: var(--s-3);
-  padding: 10px 12px 8px;
-  margin: 0 -12px;
-  border-bottom: 1px solid var(--rule-2);
-  font-stretch: 88%;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .1em;
-  text-transform: uppercase;
+  gap: 10px;
+  padding: 10px 14px 8px;
+  font-size: 12.5px;
+  font-weight: 600;
   color: var(--fg-3);
 }
 
@@ -962,8 +846,6 @@ a.list-row.is-you:hover { background: var(--stock-3); }
   width: 40px;
   text-align: right;
   font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
   color: var(--fg-3);
   background: none;
   border: 0;
@@ -971,78 +853,72 @@ a.list-row.is-you:hover { background: var(--stock-3); }
   cursor: pointer;
 }
 .sort-th:disabled { cursor: default; }
-.sort-th.on { color: var(--fg); }
+.sort-th.on { color: var(--uv-lift); }
 .sort-th:not(:disabled):hover { color: var(--fg-2); }
 
 /* --------------------------------------------------------- segmented ----- */
 
 .seg {
   display: flex;
-  /* So that a cell's offsetLeft is measured from the strip and not from
-     whatever happens to be positioned further up the page: Segmented scrolls
-     the selected cell into view off that number, and against the wrong origin
-     a gameweek picker in April scrolls to somewhere past its own end. */
+  gap: 2px;
+  padding: 4px;
+  /* So that a cell's offsetLeft is measured from the strip: Segmented scrolls
+     the selected cell into view off that number. */
   position: relative;
-  /* Sizes to its buttons, not to its parent — inside a stretching column an
-     inline-flex still fills the row and leaves a dead strip of border. */
   width: max-content;
   max-width: 100%;
   align-self: flex-start;
-  border: 1px solid var(--rule-2);
-  border-radius: var(--r-sm);
+  border-radius: 12px;
+  background: var(--track);
   overflow-x: auto;
   scrollbar-width: none;
-  /* The cells deliberately run edge to edge and divide with hairlines: that
-     joined track IS the control. Insetting them would turn it back into a
-     row of pills, which is the shape this design is getting away from. */
 }
 .seg::-webkit-scrollbar { display: none; }
 
-.seg button {
-  flex: none;
+.seg button, .seg a {
+  flex: 1 0 auto;
+  display: grid;
+  place-items: center;
   min-height: 36px;
-  padding: 0 15px;
+  padding: 0 13px;
   border: 0;
-  border-right: 1px solid var(--rule-2);
-  border-radius: 0;
+  border-radius: 9px;
   background: transparent;
-  color: var(--fg-3);
-  font-stretch: 92%;
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: .07em;
-  text-transform: uppercase;
+  color: var(--fg-2);
+  font-size: 13.5px;
+  font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
   transition: background .14s var(--ease), color .14s var(--ease);
 }
-.seg button:last-child { border-right: 0; }
-.seg button:hover { color: var(--fg-2); background: var(--stock-2); }
-.seg button[aria-pressed='true'] {
-  background: var(--uv);
-  color: var(--uv-ink);
+.seg button:hover, .seg a:hover { color: var(--fg); }
+.seg button[aria-pressed='true'], .seg a.active {
+  background: var(--stock-2);
+  color: var(--fg);
+  box-shadow: 0 1px 2px rgba(19, 33, 28, .14);
 }
+.seg :focus-visible { outline-offset: -2px; border-radius: 9px; }
 
 /* -------------------------------------------------- gameweek stepper ----
 
-   The same joined track as .seg, but three cells whatever the month: back,
+   Three parts whatever the month: back,
    the gameweek you are on, forward. The middle cell is a real <select> laid
    invisibly over its own label, so a tap opens the platform's picker and a
    keyboard or screen reader gets an ordinary control. */
 
 .gw-step {
   display: inline-flex;
+  align-items: center;
   flex: none;
-  border: 1px solid var(--rule-2);
-  border-radius: var(--r-sm);
+  margin-left: -10px;
 }
 .gw-step > button {
   display: grid;
   place-items: center;
-  width: 40px;
-  min-height: 38px;
+  width: 36px;
+  min-height: 36px;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--r-sm);
   background: transparent;
   color: var(--fg-2);
   cursor: pointer;
@@ -1050,37 +926,36 @@ a.list-row.is-you:hover { background: var(--stock-3); }
 }
 /* Thumb-sized where the pointer is a thumb. */
 @media (pointer: coarse) {
-  .gw-step > button { width: 44px; min-height: 44px; }
+  .gw-step > button { width: 40px; min-height: 44px; }
+  .gw-step-label svg { display: none; }
 }
-.gw-step > button:hover:not(:disabled) { color: var(--fg); background: var(--stock-2); }
+.gw-step > button:hover:not(:disabled) { color: var(--fg); background: var(--stock-3); }
 .gw-step > button:disabled { color: var(--rule-2); cursor: default; }
 .gw-step-pick {
   position: relative;
   display: grid;
   place-items: center;
-  min-width: 104px;
-  padding: 0 12px;
-  border-left: 1px solid var(--rule-2);
-  border-right: 1px solid var(--rule-2);
-  background: var(--uv);
-  color: var(--uv-ink);
+  padding: 6px 4px;
+  border-radius: var(--r-sm);
 }
 .gw-step-label {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-stretch: 92%;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .07em;
-  text-transform: uppercase;
+  font-size: 14.5px;
+  font-weight: 650;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 .gw-step-label em {
+  padding: 2px 8px;
+  border-radius: 9px;
+  background: #D6EFE1;
+  color: var(--uv-lift);
   font-style: normal;
-  font-weight: 600;
-  opacity: .8;
+  font-size: 12px;
+  font-weight: 650;
+  text-transform: capitalize;
 }
 .gw-step-pick select {
   position: absolute;
@@ -1096,7 +971,6 @@ a.list-row.is-you:hover { background: var(--stock-3); }
    little width before the two can touch. */
 @media (max-width: 360px) {
   .gw-step > button { width: 36px; }
-  .gw-step-pick { min-width: 0; padding: 0 8px; }
 }
 .gw-step-pick:focus-within { outline: 2px solid var(--uv-lift); outline-offset: 2px; }
 
@@ -1119,13 +993,10 @@ a.list-row.is-you:hover { background: var(--stock-3); }
   align-items: center;
   gap: 5px;
   padding: 4px 9px 4px 5px;
-  border: 1px solid rgba(255, 255, 255, .18);
+  border: 1px solid var(--live-line);
   border-radius: var(--r-sm);
-  font-stretch: 88%;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
   color: var(--fg);
 }
 .need-n {
@@ -1134,40 +1005,26 @@ a.list-row.is-you:hover { background: var(--stock-3); }
   min-width: 18px;
   height: 18px;
   border-radius: 1px;
-  background: rgba(255, 255, 255, .16);
-  font-size: 11px;
+  background: var(--stock-2);
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0;
 }
 .need-note {
   margin-right: 2px;
-  font-stretch: 88%;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: #D79AAB;               /* tinted from the crimson block it sits on */
+  color: #8C3547;               /* tinted from the crimson block it sits on */
 }
 
 /* --------------------------------------------------------- trades ------- */
 
-.trade-list { border-top: 1px solid var(--rule); }
-
-.trade {
-  padding: 18px 0;
-  border-bottom: 1px solid var(--rule);
-}
+.trade { padding: 18px; }
+.trade + .trade { border-top: 1px solid var(--rule); }
 
 /* The one offer that needs an answer from you steps forward. */
-.trade.awaits-you {
-  padding: 18px;
-  margin: 0 -18px;
-  border-bottom-color: transparent;
-  background: var(--uv-block);
-  box-shadow: inset 0 0 0 1px var(--uv-line);
-}
-.trade.awaits-you .muted, .trade.awaits-you .eyebrow { color: #B79BC6; }
-.trade.awaits-you + .trade { border-top: 1px solid var(--rule); }
+.trade.awaits-you { background: var(--uv-block); border-radius: var(--r); }
+.trade.awaits-you .muted, .trade.awaits-you .eyebrow { color: var(--uv-soft); }
 
 .trade-sides {
   display: grid;
@@ -1201,9 +1058,9 @@ a.list-row.is-you:hover { background: var(--stock-3); }
 /* A notice is prose, so it takes a reading measure even when its column is
    1120px wide. Past about 75 characters the eye starts losing the line. */
 .notice, .notice > * { max-width: 72ch; }
-.notice.error { border-color: #7A1234; background: var(--live-deep); color: #FFC2D1; }
-.notice.good  { border-color: #14603F; background: var(--up-deep);   color: #A6EFCC; }
-.notice.warn  { border-color: #6B5216; background: var(--gold-deep); color: #F2DCA4; }
+.notice.error { border-color: var(--live-line); background: var(--live-deep); color: #8F1730; }
+.notice.good  { border-color: var(--uv-line); background: var(--up-deep);   color: #085C38; }
+.notice.warn  { border-color: var(--gold-line); background: var(--gold-deep); color: #6B4B00; }
 
 /* ------------------------------------------------------------- sheet ----- */
 
@@ -1211,7 +1068,7 @@ a.list-row.is-you:hover { background: var(--stock-3); }
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(4, 3, 6, .78);
+  background: rgba(19, 33, 28, .45);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -1230,14 +1087,13 @@ a.list-row.is-you:hover { background: var(--stock-3); }
   display: flex;
   flex-direction: column;
   background: var(--stock-2);
-  border: 1px solid var(--rule-2);
-  border-radius: var(--r) var(--r) 0 0;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
   padding-bottom: env(safe-area-inset-bottom);
   animation: rise .26s var(--ease);
   box-shadow: var(--lift);
 }
 @media (min-width: 640px) {
-  .sheet { border-radius: var(--r); animation: fade .18s var(--ease); }
+  .sheet { border-radius: var(--r-lg); animation: fade .18s var(--ease); }
 }
 
 .sheet-head {
@@ -1265,7 +1121,7 @@ a.list-row.is-you:hover { background: var(--stock-3); }
    pretending to be progress. */
 
 .skel {
-  background: var(--stock-2);
+  background: var(--track);
   border-radius: var(--r-sm);
   animation: breathe 1.6s var(--ease) infinite alternate;
 }
@@ -1302,8 +1158,8 @@ a.list-row.is-you:hover { background: var(--stock-3); }
   pointer-events: auto;
   padding: 12px 15px;
   border-radius: var(--r-sm);
-  background: var(--stock-3);
-  border: 1px solid var(--rule-2);
+  background: var(--stock-2);
+  border: 1px solid var(--rule);
   color: var(--fg);
   font-size: 13.5px;
   font-weight: 500;
@@ -1311,8 +1167,8 @@ a.list-row.is-you:hover { background: var(--stock-3); }
   box-shadow: var(--lift);
   animation: rise .22s var(--ease);
 }
-.toast.error { background: var(--live-deep); border-color: #7A1234; color: #FFC2D1; }
-.toast.good  { background: var(--up-deep);   border-color: #14603F; color: #A6EFCC; }
+.toast.error { background: var(--live-deep); border-color: var(--live-line); color: #8F1730; }
+.toast.good  { background: var(--up-deep);   border-color: var(--uv-line); color: #085C38; }
 
 /* One quiet entrance for the page, opacity only.
    `.page` wraps everything including modals, and even an identity transform
@@ -1343,6 +1199,11 @@ a.list-row.is-you:hover { background: var(--stock-3); }
   z-index: 30;
 }
 
+/* On a short screen the clock would cover the list it is hurrying you through. */
+@media (max-height: 699px) {
+  .sticky-head { position: static; top: auto; }
+}
+
 /* On desktop each pane scrolls inside itself, so the page barely moves and
    there is nothing for the clock to stick to — pinning it there only let it
    cover the column beside it. */
@@ -1350,31 +1211,17 @@ a.list-row.is-you:hover { background: var(--stock-3); }
   .sticky-head { position: static; top: auto; }
 }
 
-/* ------------------------------------------------------------- standings ---
-   The top of the table gets a surface of its own. Two managers is two rows,
-   and two rows alone on a wide page read as an accident rather than a result.
-   -------------------------------------------------------------------------- */
+/* ------------------------------------------------------------- standings --- */
 
-.leader {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 20px 22px;
-  background: var(--uv-block);
-  border: 1px solid var(--uv-line);
-  border-radius: var(--r);
-}
-.leader-name {
-  margin-top: 6px;
-  font-stretch: 82%;
-  font-size: clamp(26px, 4.4vw, 38px);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -.01em;
-  text-transform: uppercase;
-}
-.leader-total { font-size: clamp(38px, 7vw, 54px); line-height: .9; }
+.stand-total { flex: none; width: 58px; text-align: right; }
+.stand-total b { display: block; font-size: 18px; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
+
+/* Who is having the best week, which the season totals hide. */
+.week-bars { display: grid; gap: 13px; padding: var(--s-4); }
+.week-bar { display: grid; grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr) 2.2rem; align-items: center; gap: 10px; font-size: 13.5px; }
+.week-bar i { display: block; height: 12px; min-width: 4px; border-radius: 4px; background: #B9D9C8; }
+.week-bar.is-you i { background: var(--uv); }
+.week-bar b { text-align: right; font-weight: 700; }
 
 /* Standings and activity are a handful of columns; a narrower measure keeps
    the team name and its total inside one glance. */
@@ -1399,6 +1246,7 @@ a.list-row.is-you:hover { background: var(--stock-3); }
 /* On a phone the swap panel is scrolled to when a signing starts, and the nav
    is sticky over the top of it. Without this the player you just tapped ends up
    underneath the header. */
+.market-squad, .draft-squad { max-width: 520px; }
 .market-squad { scroll-margin-top: calc(var(--head-h) + 12px); }
 
 /* The man you are signing, held above the pitch so he cannot scroll away —
@@ -1418,7 +1266,7 @@ a.list-row.is-you:hover { background: var(--stock-3); }
   padding: 11px 12px;
   border-radius: var(--r-sm);
   border: 1px solid var(--rule);
-  background: var(--stock-1);
+  background: var(--stock-2);
 }
 
 /* --------------------------------------------------------------- trading ---
@@ -1436,24 +1284,23 @@ a.list-row.is-you:hover { background: var(--stock-3); }
   display: flex;
   flex-direction: column;
   gap: 3px;
-  padding: 14px 16px;
+  padding: 16px;
   text-align: left;
   background: var(--stock-2);
-  border: 1px solid var(--rule);
+  border: 1px solid transparent;
   border-radius: var(--r);
+  box-shadow: var(--card);
   color: inherit;
   cursor: pointer;
-  transition: border-color .16s var(--ease), background .16s var(--ease);
+  transition: border-color .16s var(--ease);
 }
-.partner:hover:not(:disabled) { border-color: var(--uv); background: var(--stock-3); }
+.partner:hover:not(:disabled) { border-color: var(--uv); }
 .partner:disabled { opacity: .4; cursor: not-allowed; }
 
 .partner-team {
-  font-stretch: 86%;
   font-size: 17px;
   font-weight: 700;
   letter-spacing: -.01em;
-  text-transform: uppercase;
 }
 .partner-foot {
   display: flex;
@@ -1464,32 +1311,24 @@ a.list-row.is-you:hover { background: var(--stock-3); }
   border-top: 1px solid var(--rule);
 }
 
-/* ------------------------------------------------------- in-app headers ---
-   A 54px condensed headline reading "PLAYERS" spent three hundred pixels of
-   the fold restating the tab that was just pressed. In-app screens get a
-   compact bar instead; the display treatment stays for the landing page,
-   where a headline is the job.
-   -------------------------------------------------------------------------- */
+/* ------------------------------------------------------- in-app headers --- */
 
 .page-head-compact {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--s-4);
   padding: var(--s-5) 0 var(--s-4);
-  border-bottom: 1px solid var(--rule);
-  margin-bottom: var(--s-5);
 }
 .page-title {
-  font-stretch: 86%;
-  font-size: 21px;
+  font-size: 26px;
   font-weight: 700;
-  letter-spacing: .02em;
-  text-transform: uppercase;
-  line-height: 1.1;
+  letter-spacing: -.025em;
+  line-height: 1.15;
 }
-.page-below { margin-top: var(--s-3); }
-
+.page-below {
+  margin-top: 6px;
+}
 /* A heading you can press. It keeps the heading's type exactly — the chevron
    is the only thing that says it opens — and takes a thumb-sized hit area out
    of its own padding rather than out of the layout. */
@@ -1526,10 +1365,8 @@ a.list-row.is-you:hover { background: var(--stock-3); }
   display: flex;
   align-items: center;
   gap: var(--s-2);
-  padding: 0 0 8px 34px;
-  font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
+  padding: 0 var(--s-4) 8px 50px;
+  font-weight: 600;
 }
 .pick-row-btn { min-height: 60px; }
 .pick-rank { flex: none; width: 26px; color: var(--fg-3); font-weight: 700; }
@@ -1540,10 +1377,8 @@ a.list-row.is-you:hover { background: var(--stock-3); }
   padding: 1px 6px;
   border: 1px solid var(--uv-line);
   border-radius: var(--r-sm);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
   color: var(--uv-lift);
   vertical-align: 1px;
 }
@@ -1554,11 +1389,18 @@ a.list-row.is-you:hover { background: var(--stock-3); }
   color: var(--fg-3);
   max-width: 60ch;
 }
-/* On a phone the supporting line is the first thing to go: it is explanation,
-   and the screen underneath it is the actual answer. */
+/* On a phone the supporting line goes first: the screen under it is the
+   answer. A short fact (your rank) is marked to stay. */
 @media (max-width: 640px) {
-  .page-meta { display: none; }
-  .page-head-compact { padding: var(--s-4) 0 var(--s-3); margin-bottom: var(--s-4); }
+  .page-meta:not(.keep) { display: none; }
+  .page-head-compact { padding: var(--s-4) 0 var(--s-3); }
+  .page-title { font-size: 22px; }
+}
+
+/* The two ways into a league sit under your name on a phone, not over it. */
+@media (max-width: 640px) {
+  .page-head-compact:has(.head-actions) { flex-wrap: wrap; }
+  .page-head-compact:has(.head-actions) > .grow { flex-basis: 100%; }
 }
 
 /* ------------------------------------------------------------- crests ------ */
@@ -1597,7 +1439,7 @@ a.list-row.is-you:hover { background: var(--stock-3); }
   gap: var(--s-4);
   grid-template-columns: minmax(0, 1fr);
   padding: var(--s-5);
-  background: var(--stock-1);
+  background: var(--stock-2);
   border: 1px solid var(--rule);
   border-radius: var(--r-lg);
 }
@@ -1612,16 +1454,14 @@ a.list-row.is-you:hover { background: var(--stock-3); }
   gap: var(--s-4);
   padding: var(--s-4);
   background: var(--live-deep);
-  border: 1px solid var(--live);
+  border: 1px solid var(--live-line);
   border-radius: var(--r);
 }
 .shot-turn {
   margin-top: 6px;
-  font-stretch: 84%;
   font-size: clamp(20px, 3.2vw, 30px);
   font-weight: 800;
   line-height: 1;
-  text-transform: uppercase;
 }
 .shot-time { font-size: clamp(30px, 5.5vw, 46px); line-height: .9; }
 
@@ -1637,11 +1477,9 @@ a.list-row.is-you:hover { background: var(--stock-3); }
 
 /* The sparkline is a texture, not a chart: it takes the accent only at the
    head of the line, and stays out of the way of the totals beside it. */
-.spark { color: var(--uv); opacity: .85; flex: none; }
+.spark { color: var(--uv); flex: none; }
 .spark-gap { display: inline-block; flex: none; }
-@media (max-width: 640px) { .spark, .spark-gap { display: none; } }
-
-@media (max-width: 640px) { .spark-head { display: none; } }
+@media (max-width: 640px) { .spark, .spark-gap, .spark-head { width: 52px !important; } }
 
 /* ---------------------------------------------------------- draft mode ----
    Live or async, chosen once at creation because it cannot be changed after
@@ -1657,7 +1495,7 @@ a.list-row.is-you:hover { background: var(--stock-3); }
   padding: 13px 15px;
   border: 1px solid var(--rule-2);
   border-radius: var(--r);
-  background: var(--stock-1);
+  background: var(--stock-2);
   cursor: pointer;
   transition: border-color .16s var(--ease), background .16s var(--ease);
 }
@@ -1665,11 +1503,8 @@ a.list-row.is-you:hover { background: var(--stock-3); }
 .mode.is-on { border-color: var(--uv); background: var(--uv-sel); }
 .mode input { position: absolute; opacity: 0; pointer-events: none; }
 .mode-title {
-  font-stretch: 88%;
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: .01em;
-  text-transform: uppercase;
 }
 .mode-blurb { font-size: 12.5px; line-height: 1.4; color: var(--fg-3); }
 .mode.is-on .mode-blurb { color: var(--fg-2); }
@@ -1688,7 +1523,7 @@ a.list-row.is-you:hover { background: var(--stock-3); }
   overscroll-behavior-x: contain;
   border: 1px solid var(--rule);
   border-radius: var(--r);
-  background: var(--stock-1);
+  background: var(--stock-2);
 }
 
 .board { border-collapse: collapse; width: 100%; min-width: 560px; }
@@ -1707,20 +1542,17 @@ a.list-row.is-you:hover { background: var(--stock-3); }
   z-index: 2;
   padding: 10px 10px 9px;
   text-align: left;
-  background: var(--stock-2);
+  background: var(--stock-1);
   vertical-align: bottom;
 }
 .board thead th.is-you { background: var(--uv-sel); }
 
 .board-team {
   display: block;
-  font-stretch: 88%;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: .03em;
-  text-transform: uppercase;
 }
-.board-manager { display: block; font-size: 10.5px; color: var(--fg-3); }
+.board-manager { display: block; font-size: 12px; color: var(--fg-3); }
 
 /* The round number rail. Sticky so it survives a horizontal scroll. */
 .board-round {
@@ -1730,9 +1562,9 @@ a.list-row.is-you:hover { background: var(--stock-3); }
   width: 30px;
   padding: 0 8px;
   text-align: center;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--fg-3);
-  background: var(--stock-2);
+  background: var(--stock-1);
   border-right: 1px solid var(--rule-2);
 }
 .board thead .board-round { z-index: 3; }
@@ -1744,15 +1576,15 @@ a.list-row.is-you:hover { background: var(--stock-3); }
   vertical-align: middle;
   line-height: 1.15;
 }
-.board-cell.is-mine { background: rgba(160, 63, 216, .05); }
+.board-cell.is-mine { background: rgba(10, 122, 74, .04); }
 .board-cell.is-taken { background: var(--uv-block); }
-.board-cell.is-taken.is-mine { background: var(--uv-sel); box-shadow: inset 2px 0 0 var(--uv); }
+.board-cell.is-taken.is-mine { background: var(--uv-sel); }
 .board-cell.is-now {
   background: var(--live-deep);
   box-shadow: inset 0 0 0 1px var(--live);
 }
 
-.board-pick { display: block; font-size: 9.5px; color: var(--fg-3); }
+.board-pick { display: block; font-size: 12px; color: var(--fg-3); }
 .board-faint { opacity: .4; }
 .board-name {
   display: block;
@@ -1762,12 +1594,10 @@ a.list-row.is-you:hover { background: var(--stock-3); }
   margin-top: 1px;
 }
 .board-meta { display: flex; align-items: center; gap: 5px; margin-top: 3px; }
-.board-auto { font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--fg-3); }
+.board-auto { font-size: 11px; color: var(--fg-3); }
 .board-now {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: .09em;
-  text-transform: uppercase;
   color: var(--live);
 }
 
@@ -1781,9 +1611,8 @@ a.list-row.is-you:hover { background: var(--stock-3); }
    lines up, and quiet so it never outranks the name beside it. */
 .fixture {
   font-family: var(--font);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: .04em;
   color: var(--fg-2);
   white-space: nowrap;
 }
@@ -1799,7 +1628,7 @@ a.list-row.is-you:hover { background: var(--stock-3); }
   flex-direction: column;
   border: 1px solid var(--rule);
   border-radius: var(--r);
-  background: var(--stock-1);
+  background: var(--stock-2);
   overflow: hidden;
 }
 
@@ -1815,19 +1644,16 @@ a.list-row.is-you:hover { background: var(--stock-3); }
 
 .msg { padding: 7px 12px; }
 .msg + .msg { border-top: 1px solid var(--rule); }
-.msg.is-mine { background: var(--uv-sel); box-shadow: inset 2px 0 0 var(--uv); }
+.msg.is-mine { background: var(--uv-sel); }
 
 .msg-head { display: flex; align-items: baseline; gap: 8px; }
 .msg-who {
-  font-stretch: 90%;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: .05em;
-  text-transform: uppercase;
   color: var(--fg-2);
 }
 .msg.is-mine .msg-who { color: var(--uv-lift); }
-.msg-when { font-size: 10.5px; color: var(--fg-3); margin-right: auto; }
+.msg-when { font-size: 12px; color: var(--fg-3); margin-right: auto; }
 
 /* Only worth showing on hover or focus: a delete control on every line makes a
    conversation look like a list of tasks. */
@@ -1870,11 +1696,9 @@ a.list-row.is-you:hover { background: var(--stock-3); }
    the jump strip follows you down — and the clauses sit on hairlines rather
    than bullets, the same ruled column the standings and the draft board use.
 
-   The masthead here carries no tab strip, so it is the bare 57px rather than
-   the app's 86px. --head-h would park the strip 29px too low.
    -------------------------------------------------------------------------- */
 
-.rules-page { --rules-head: calc(57px + env(safe-area-inset-top)); }
+.rules-page { --rules-head: var(--head-h); }
 
 /* Contents. Two shapes for one control: the segmented track this app already
    uses, sticking under the masthead on a phone, and a rail beside the document
@@ -1886,8 +1710,10 @@ a.list-row.is-you:hover { background: var(--stock-3); }
   display: flex;
   width: max-content;
   max-width: 100%;
-  border: 1px solid var(--rule-2);
-  border-radius: var(--r-sm);
+  gap: 2px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--track);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -1898,20 +1724,16 @@ a.list-row.is-you:hover { background: var(--stock-3); }
   display: inline-flex;
   align-items: center;
   min-height: 36px;
-  padding: 0 15px;
-  border-right: 1px solid var(--rule-2);
-  color: var(--fg-3);
-  font-stretch: 92%;
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: .07em;
-  text-transform: uppercase;
+  padding: 0 13px;
+  border-radius: 9px;
+  color: var(--fg-2);
+  font-size: 13.5px;
+  font-weight: 600;
   white-space: nowrap;
   transition: background .14s var(--ease), color .14s var(--ease);
 }
-.rules-jump a:last-child { border-right: 0; }
-.rules-jump a:hover { color: var(--fg-2); background: var(--stock-2); }
-.rules-jump a[aria-current='true'] { background: var(--uv); color: var(--uv-ink); }
+.rules-jump a:hover { color: var(--fg); }
+.rules-jump a[aria-current='true'] { background: var(--stock-2); color: var(--fg); }
 
 /* The three questions people actually arrive with, answered above the
    document. A rulebook that opens at clause one makes everybody read to find
@@ -1942,11 +1764,8 @@ a.list-row.is-you:hover { background: var(--stock-3); }
   align-items: center;
   gap: 5px;
   color: var(--uv-lift);
-  font-stretch: 88%;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: .1em;
-  text-transform: uppercase;
 }
 
 /* The strip sticks under the masthead and spans the gutter, so the sections
@@ -1996,31 +1815,16 @@ a.list-row.is-you:hover { background: var(--stock-3); }
   .rules-jump {
     flex-direction: column;
     width: 100%;
-    border: 0;
-    border-left: 1px solid var(--rule);
-    border-radius: 0;
+    padding: 0;
+    background: none;
     overflow: visible;
   }
-  /* A moving marker on a vertical rule, the same device the desktop tab strip
-     uses along the bottom. A column of filled purple blocks would be the
-     loudest thing on a page of grey prose. */
-  .rules-jump a {
-    min-height: 0;
-    padding: 7px 0 7px 13px;
-    border-right: 0;
-    box-shadow: inset 1px 0 0 transparent;
-  }
-  .rules-jump a:hover { background: none; color: var(--fg-2); }
-  .rules-jump a[aria-current='true'] {
-    background: none;
-    color: var(--fg);
-    box-shadow: inset 2px 0 0 var(--uv-lift);
-  }
+  .rules-jump a:hover, .rules-jump a[aria-current='true'] { background: var(--stock-2); color: var(--fg); }
   .rules-section { scroll-margin-top: calc(var(--rules-head) + var(--s-5)); }
   .rules-section:first-child { padding-top: 0; }
 }
 
-.rules-list { margin-top: var(--s-4); border-top: 1px solid var(--rule); }
+.rules-list { margin-top: var(--s-4); }
 .rules-list li {
   position: relative;
   padding: 12px 0 12px 22px;
@@ -2051,7 +1855,7 @@ a.list-row.is-you:hover { background: var(--stock-3); }
 .rules-shape {
   margin-top: var(--s-4);
   overflow-x: auto;
-  background: var(--stock-1);
+  background: var(--stock-2);
   border: 1px solid var(--rule);
   border-radius: var(--r);
 }
@@ -2065,11 +1869,8 @@ a.list-row.is-you:hover { background: var(--stock-3); }
   color: var(--fg);
 }
 .rules-shape thead th {
-  font-stretch: 88%;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: .1em;
-  text-transform: uppercase;
   color: var(--fg-3);
 }
 /* The position column is labels, not figures — it reads left while the three
@@ -2118,6 +1919,8 @@ a.list-row.is-you:hover { background: var(--stock-3); }
    rather than stacking three words to a line. */
 .market-meta { flex-wrap: nowrap; overflow: hidden; }
 .market-meta > span { white-space: nowrap; }
+/* A caption that cannot fit whole says nothing useful cut in half. */
+@media (max-width: 359px) { .market-meta > .only-phone, .market-meta > .dropped-chip { display: none; } }
 
 /* The season so far, one narrow cell per gameweek, headed by its number. The
    figures are tabular, so the columns line up down the list and a run of form
@@ -2179,4 +1982,31 @@ button.rules-link {
   padding: 0;
   font: inherit;
   cursor: pointer;
+}
+
+/* ------------------------------------------------------------- kits & rows --- */
+
+.kit { flex: none; display: block; object-fit: contain; }
+
+/* "Sign" as a target you can see. The whole row is the button; this is where
+   the eye looks for it. */
+.add-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-sm);
+  background: var(--uv);
+  color: var(--uv-ink);
+}
+.add-mark.is-off { visibility: hidden; }
+.list-row.is-selected .add-mark { background: var(--fg); }
+
+/* On a phone the next fixture moves under the name; on a wide screen it has a
+   column of its own. */
+.only-phone { display: none; }
+@media (max-width: 899px) {
+  .only-phone { display: inline; }
+  .only-wide { display: none !important; }
 }
