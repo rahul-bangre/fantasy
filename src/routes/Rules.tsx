@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import type { ReactNode } from 'react'
-import { IconChevron, PageHead } from '../components/ui'
+import { IconChevron, PageHead, ThemeToggle } from '../components/ui'
 
 /**
  * The rulebook.
@@ -349,6 +349,7 @@ export default function Rules () {
             <div className="wordmark">Gaffer</div>
             <span className="status-tag">Rules</span>
           </div>
+          <ThemeToggle />
         </div>
       </header>
 

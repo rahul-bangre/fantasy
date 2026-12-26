@@ -4,7 +4,7 @@ import * as api from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useToast } from '../lib/toast'
 import type { League } from '../lib/types'
-import { Eyebrow, IconChevron, Loading, PageHead } from '../components/ui'
+import { Eyebrow, IconChevron, Loading, PageHead, ThemeToggle } from '../components/ui'
 
 const STATUS_LABEL: Record<League['status'], string> = {
   lobby: 'Waiting to draft',
@@ -34,7 +34,8 @@ export default function MyLeagues () {
       <header className="masthead">
         <div className="masthead-inner">
           <div className="wordmark">Gaffer</div>
-          <div className="row gap-8">
+          <div className="masthead-end">
+            <ThemeToggle />
             <Link className="btn quiet" to="/rules">Rules</Link>
             <button className="btn quiet" onClick={() => void signOut()}>Sign out</button>
           </div>

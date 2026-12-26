@@ -48,7 +48,7 @@ export default function DraftBoard ({
   const rounds = Array.from({ length: totalRounds }, (_, i) => i + 1)
 
   return (
-    <div className="board-wrap">
+    <div className="board-wrap" tabIndex={0} role="region" aria-label="Draft board">
       <table className="board">
         <thead>
           <tr>

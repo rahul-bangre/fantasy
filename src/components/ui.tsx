@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { ReactNode } from 'react'
+import { setTheme, useTheme } from '../lib/theme'
 import type { Position } from '../lib/types'
 
 export const PosChip = ({ pos }: { pos: Position }) =>
@@ -100,7 +101,7 @@ export function Kit ({ code, gk = false, size = 34 }: {
     return (
       <svg className="kit" width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
         <path d="M16 5c2 4 14 4 16 0l11 6 4 11-8 4-3-5v22H12V21l-3 5-8-4 4-11z"
-          fill="#DCE4E0" stroke="#9FB0A8" strokeLinejoin="round" />
+          fill="var(--kit-blank)" stroke="var(--edge)" strokeLinejoin="round" />
       </svg>
     )
   }
@@ -121,7 +122,7 @@ export function Empty ({ children }: { children: ReactNode }) {
 
 export function Loading ({ rows = 6 }: { rows?: number }) {
   return (
-    <div className="stack gap-8 mt-16" aria-busy="true" aria-label="Loading">
+    <div className="stack gap-8 mt-16" role="status" aria-busy="true" aria-label="Loading">
       {Array.from({ length: rows }, (_, i) => (
         // Staggered start, so the column breathes as a run of rows rather than
         // as one block flashing in unison.
@@ -338,6 +339,18 @@ export function GwStepper ({ value, options, onChange }: {
   )
 }
 
+/** Light or dark, in the header of every screen. Shows what you'd switch to. */
+export function ThemeToggle () {
+  const theme = useTheme()
+  const next = theme === 'dark' ? 'light' : 'dark'
+  return (
+    <button type="button" className="theme-toggle" aria-label={`Switch to ${next} mode`}
+      title={`Switch to ${next} mode`} onClick={() => setTheme(next)}>
+      {next === 'dark' ? <IconMoon /> : <IconSun />}
+    </button>
+  )
+}
+
 // --------------------------------------------------------------- icons ----
 // Inline so there is no icon-font request and they inherit currentColor.
 
@@ -395,6 +408,12 @@ export const IconChevron = ({ dir = 'right', size = 15 }: {
   )
 }
 
+export const IconSun = () => (
+  <svg viewBox="0 0 24 24" width="20" height="20" {...stroke} aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4" /></svg>
+)
+export const IconMoon = () => (
+  <svg viewBox="0 0 24 24" width="20" height="20" {...stroke} aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z" /></svg>
+)
 export const IconPlus = () => (
   <svg viewBox="0 0 24 24" width="18" height="18" {...stroke} strokeWidth={2.2} aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
 )

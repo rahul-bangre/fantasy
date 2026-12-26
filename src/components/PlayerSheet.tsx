@@ -200,7 +200,7 @@ export default function PlayerSheet ({
           font-weight: 650;
           border-top: 1px solid var(--rule-2);
         }
-        .pd-pts { font-weight: 700; font-variant-numeric: tabular-nums; }
+        .pd-pts { font-weight: 700; }
         /* The formation this swap would leave. Accent-tinted rather than muted:
            it is the one thing on the row that is a consequence and not a fact
            about the player. */
