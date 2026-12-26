@@ -391,13 +391,11 @@ export default function Predict () {
 
       <style>{`
         .predict-band {
-          padding: 16px 0 6px;
-          font-stretch: 88%;
-          font-size: 10.5px;
-          font-weight: 800;
-          letter-spacing: .12em;
-          text-transform: uppercase;
-          color: var(--fg-3);
+          padding: 16px 14px 8px;
+          border-bottom: 1px solid var(--rule);
+          font-size: 13px;
+          font-weight: 650;
+          color: var(--fg-2);
         }
         .predict-pos {
           width: 30px; flex: none;

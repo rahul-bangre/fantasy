@@ -4,7 +4,7 @@ import * as api from '../lib/api'
 import { supabase } from '../lib/supabase'
 import { useToast } from '../lib/toast'
 import { useLeague } from '../components/LeagueLayout'
-import { Crest, Eyebrow, IconLock, Loading, Notice, PageHead, PosChip, SearchField, Segmented } from '../components/ui'
+import { Eyebrow, IconLock, IconPlus, Kit, Loading, Notice, PageHead, PosChip, SearchField, Segmented } from '../components/ui'
 import SquadPitch from '../components/SquadPitch'
 import { useCrests } from '../lib/images'
 import { fixtureLabel } from '../lib/format'
@@ -300,10 +300,7 @@ export default function Players () {
           next one. <Link className="rules-link" to="/rules#market">Signing rules</Link>
         </>}
         aside={
-          <div style={{ textAlign: 'right' }}>
-            <div className="figure" style={{ fontSize: 'clamp(38px, 8vw, 54px)' }}>{freeCount}</div>
-            <span className="eyebrow">Free agents</span>
-          </div>
+          <span className="small muted" style={{ flex: 'none', paddingTop: 6 }}>{freeCount} free agents</span>
         } />
 
       {!open && (
@@ -315,7 +312,7 @@ export default function Players () {
       {/* Two columns, like the draft room: the market on the left, your own
           squad on the right. A signing costs you a player in the same
           position, so "who would I drop?" is part of reading this screen. */}
-      <div className={`market-grid mt-24 ${signing ? 'is-swapping' : ''}`}>
+      <div className={`market-grid ${signing ? 'is-swapping' : ''}`}>
         <section>
           <div className="stack gap-12">
             <SearchField value={query} onChange={setQuery}
@@ -343,7 +340,7 @@ export default function Players () {
               you can order by is the one place people look for it. */}
           <div className="thead">
             <span className="grow">Player</span>
-            <span style={{ width: 62 }}>Next</span>
+            <span className="only-wide" style={{ width: 62 }}>Next</span>
             {/* One cell per gameweek, headed by its number, so a column of
                 scores reads down the list like a printed results grid. */}
             {recentGws.length > 0 && (
@@ -363,6 +360,7 @@ export default function Players () {
               disabled={!seasonUnderway}>
               Last
             </button>
+            {open && <span style={{ width: 34 }} />}
           </div>
           {/* Six hundred players is a 14,000px page if the list is left to
               grow. It scrolls inside its own pane instead. */}
@@ -374,19 +372,23 @@ export default function Players () {
                   <button className={`list-row ${free ? '' : 'is-disabled'} ${signing?.id === p.id ? 'is-selected' : ''}`}
                     disabled={!open || !free}
                     onClick={() => beginSwap(p)}>
-                    <Crest code={crests.teamCode.get(p.team_id ?? -1)} alt={p.club ?? ''} />
-                    <PosChip pos={p.position} />
+                    <Kit code={crests.teamCode.get(p.team_id ?? -1)} gk={p.position === 'GK'} size={36} />
                     <span className="grow" style={{ minWidth: 0 }}>
                       <span className="name truncate" style={{ display: 'block' }}>{p.web_name}</span>
                       <span className="row gap-6 tiny muted market-meta">
-                        <span className="club">{p.club_short ?? '—'}</span>
+                        <span>{p.position}<span className="only-wide"> · {p.club_short ?? '—'}</span></span>
+                        {!(free && justDropped.has(p.id)) && crests.nextFixture.has(p.team_id ?? -1) && (
+                          <span className="only-phone">
+                            · next {fixtureLabel(crests.nextFixture.get(p.team_id ?? -1))}
+                          </span>
+                        )}
                         {/* Last season used to live here because it had no
                             column. It has one now, and printing "84 last
                             season" beside a column headed LAST reading 84 is
                             just the number twice. */}
                         {free && justDropped.has(p.id) && (
                           <span className="dropped-chip">
-                            Dropped {relativeTime(justDropped.get(p.id)!.created_at)}
+                            Dropped {relativeTime(justDropped.get(p.id)!.created_at).replace(' ago', '')}
                           </span>
                         )}
                         {/* Icon alone: this line clips rather than wraps, and
@@ -394,7 +396,7 @@ export default function Players () {
                         {p.locked && <span className="locked" title={`Already played this gameweek — signing him now puts him in your squad from GW${nextGw}`}><IconLock /></span>}
                       </span>
                     </span>
-                    <span className="fixture" style={{ width: 62 }}>
+                    <span className="fixture only-wide" style={{ width: 62 }}>
                       {fixtureLabel(crests.nextFixture.get(p.team_id ?? -1))}
                     </span>
                     {recentGws.length > 0 && (
@@ -432,6 +434,11 @@ export default function Players () {
                     }}>
                       {p.prev_season_points}
                     </span>
+                    {open && (
+                      <span className={`add-mark${free ? '' : ' is-off'}`} title={`Sign ${p.web_name}`}>
+                        <IconPlus />
+                      </span>
+                    )}
                   </button>
                 </li>
               )
@@ -454,7 +461,7 @@ export default function Players () {
 
           {signing && (
             <div className="swap-head mt-8">
-              <Crest code={crests.teamCode.get(signing.team_id ?? -1)} size={22} alt={signing.club ?? ''} />
+              <Kit code={crests.teamCode.get(signing.team_id ?? -1)} gk={signing.position === 'GK'} size={30} />
               <PosChip pos={signing.position} />
               <span className="grow truncate name">{signing.web_name}</span>
               <span className="tiny muted">{fixtureLabel(crests.nextFixture.get(signing.team_id ?? -1))}</span>

@@ -103,7 +103,24 @@ export function useDragSwap ({ canDrop, onDrop, onTap, locked }: {
       g.current.id = null
       setDrag(IDLE)
       if (from === null) return
-      if (!moved) { fns.current.onTap?.(from); return }
+      if (!moved) {
+        // Open on the click that follows, not here. On touch the browser sends
+        // mousedown and click *after* pointerup, to whatever is under the finger
+        // by then. Opening now put the player sheet there, and the same tap went
+        // on to press one of its rows and make a substitution nobody asked for.
+        const settle = (ce?: Event) => {
+          window.removeEventListener('click', settle, true)
+          window.removeEventListener('pointerdown', drop, true)
+          if (!ce) return
+          ce.stopPropagation()
+          fns.current.onTap?.(from)
+        }
+        // A long press never clicks. Don't leave this waiting for the next one.
+        const drop = () => settle()
+        window.addEventListener('click', settle, true)
+        window.addEventListener('pointerdown', drop, true)
+        return
+      }
       if (frozen) return
       const to = targetAt(from, ev.clientX, ev.clientY)
       if (to !== null) fns.current.onDrop(from, to)

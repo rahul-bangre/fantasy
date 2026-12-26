@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Crest, Eyebrow, IconLock, Notice, PosChip, Sheet } from './ui'
+import { Eyebrow, IconLock, Kit, Notice, PosChip, Sheet } from './ui'
 import { availability, gwFixtureLabel, kickoffLabel, pointsLines } from '../lib/format'
 import type { SquadPlayer } from '../lib/types'
 
@@ -19,7 +19,7 @@ import type { SquadPlayer } from '../lib/types'
  * fixture beside him. Choosing a sub blind was the old flow.
  */
 export default function PlayerSheet ({
-  p, gw, isMine, swapTargets, swapNote, onSwap, onClose, crestOf, busy
+  p, gw, isMine, swapTargets, swapNote, onSwap, onClose, crestOf, busy, bench
 }: {
   p: SquadPlayer
   gw: number
@@ -39,6 +39,8 @@ export default function PlayerSheet ({
   onClose: () => void
   crestOf: (p: SquadPlayer) => number | undefined
   busy: boolean
+  /** Your own substitute: which way he can move in the bench order. */
+  bench?: { up: boolean; down: boolean; move: (dir: -1 | 1) => void }
 }) {
   const lines = pointsLines(p.breakdown)
   const flag = availability(p.status)
@@ -61,7 +63,7 @@ export default function PlayerSheet ({
   return (
     <Sheet title={p.web_name} onClose={onClose}>
       <div className="pd-head">
-        <Crest code={crestOf(p)} size={38} alt={p.club_short ?? ''} />
+        <Kit code={crestOf(p)} gk={p.position === 'GK'} size={52} />
         <div className="grow" style={{ minWidth: 0 }}>
           <div className="row gap-6 wrap">
             <span className="club">{p.club_short ?? '—'}</span>
@@ -115,6 +117,18 @@ export default function PlayerSheet ({
         </p>
       </div>
 
+      {bench && (bench.up || bench.down) && (
+        <div className="mt-24">
+          <Eyebrow>Bench order</Eyebrow>
+          <div className="row gap-8">
+            <button className="btn ghost grow" disabled={busy || !bench.up}
+              onClick={() => bench.move(-1)}>Move earlier</button>
+            <button className="btn ghost grow" disabled={busy || !bench.down}
+              onClick={() => bench.move(1)}>Move later</button>
+          </div>
+        </div>
+      )}
+
       {isMine && (
         <div className="mt-24">
           {p.locked ? (
@@ -136,10 +150,10 @@ export default function PlayerSheet ({
                   <li key={t.player_id}>
                     <button className="list-row" disabled={busy}
                       onClick={() => onSwap(t.player_id)}>
-                      <Crest code={crestOf(t)} size={18} alt={t.club_short ?? ''} />
+                      <Kit code={crestOf(t)} gk={t.position === 'GK'} size={34} />
                       <span className="grow" style={{ minWidth: 0 }}>
                         <span className="name truncate" style={{ display: 'block' }}>{t.web_name}</span>
-                        <span className="row gap-6 tiny muted" style={{ marginTop: 2 }}>
+                        <span className="row gap-6 tiny muted row-facts" style={{ marginTop: 2 }}>
                           <PosChip pos={t.position} />
                           {/* Only where it changes: a like-for-like swap has no
                               consequence worth a caption. */}

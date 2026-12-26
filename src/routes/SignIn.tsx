@@ -101,7 +101,7 @@ export default function SignIn () {
                   nobody else can have him. Official FPL points, all season, counted for you.
                 </p>
 
-                <dl className="mt-40 facts">
+                <dl className="facts" style={{ marginTop: 32 }}>
                   {[
                     ['16', 'players a squad'],
                     ['3-5-2', 'if you fancy it'],
@@ -233,14 +233,16 @@ export default function SignIn () {
         .facts, .rules {
           display: grid; gap: 1px; margin: 0;
           background: var(--rule);
-          border: 1px solid var(--rule);
+          border-radius: var(--r);
+          box-shadow: var(--card);
+          overflow: hidden;
         }
         .facts { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
-        .facts > div { background: var(--stock-0); padding: 18px 16px; }
+        .facts > div { background: var(--stock-2); padding: 18px 16px; }
         .facts dd { margin: 8px 0 0; line-height: 1.35; }
 
         .rules { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
-        .rules > div { background: var(--stock-0); padding: 26px 22px; }
+        .rules > div { background: var(--stock-2); padding: 26px 22px; }
         .rules p { margin-top: 10px; line-height: 1.55; }
       `}</style>
     </div>
