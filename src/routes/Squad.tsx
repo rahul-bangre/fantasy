@@ -4,7 +4,7 @@ import * as api from '../lib/api'
 import { useDragSwap } from '../lib/drag'
 import { useToast } from '../lib/toast'
 import { useLeague } from '../components/LeagueLayout'
-import { Crest, Eyebrow, IconChevron, IconLock, Loading, Notice, PageHead, Segmented } from '../components/ui'
+import { Crest, Eyebrow, GwStepper, IconChevron, IconLock, Loading, Notice, PageHead } from '../components/ui'
 import SquadPitch from '../components/SquadPitch'
 import PlayerSheet from '../components/PlayerSheet'
 import { useCrests } from '../lib/images'
@@ -301,7 +301,9 @@ export default function Squad () {
       .map(g => g.id)
       .filter(id => id >= firstGw && id <= Math.max(currentGw, nextGw))
       .sort((a, b) => a - b)
-    return (ids.length ? ids : [currentGw]).map(id => ({ value: String(id), label: `GW ${id}` }))
+    return (ids.length ? ids : [currentGw]).map(id => ({
+      id, note: id === currentGw ? 'live' : id > currentGw ? 'next' : undefined
+    }))
   }, [gameweeks, firstGw, currentGw, nextGw])
 
   return (
@@ -309,25 +311,23 @@ export default function Squad () {
       <PageHead
         title={viewing.team_name}
         meta={isMine ? 'Your squad' : `Managed by ${viewing.profiles?.name ?? 'a manager'}`}
+        // The gameweek switch sits under the name it belongs to, and the score
+        // has the other side to itself. Stacked under the score, as it was, the
+        // two of them took the whole row on a phone and the team name was
+        // truncated to its first word.
+        below={gwOptions.length > 1
+          ? <GwStepper value={gw} onChange={setGw} options={gwOptions} />
+          : <div className="eyebrow">Gameweek {gw}</div>}
         aside={
-          // The gameweek switch belongs to the number it changes. It used to
-          // sit in the row below, next to the squad switcher — two joined
-          // tracks eight pixels apart, each with its own filled cell, which
-          // reads as one control with two selections. Up here it replaces the
-          // static "Gameweek 1" caption rather than repeating it, and the row
-          // below is left with a single control and a single purple block.
-          <div className="stack gap-8" style={{ alignItems: 'flex-end' }}>
+          <div className="stack" style={{ alignItems: 'flex-end', gap: 2 }}>
             <div className="figure" style={{ fontSize: 'clamp(44px, 11vw, 64px)' }}>
               {gwPoints}
             </div>
-            {subCount > 0 && (
-              <div className="tiny muted">
-                after {subCount} automatic sub{subCount > 1 ? 's' : ''}
-              </div>
-            )}
-            {gwOptions.length > 1
-              ? <Segmented value={String(gw)} onChange={v => setGw(Number(v))} options={gwOptions} />
-              : <div className="eyebrow">Gameweek {gw}</div>}
+            <div className="tiny muted" style={{ whiteSpace: 'nowrap' }}>
+              {subCount > 0
+                ? `pts · ${subCount} auto sub${subCount > 1 ? 's' : ''}`
+                : 'points'}
+            </div>
           </div>
         } />
 
@@ -623,7 +623,7 @@ function PlayerRow ({
             {p.web_name}
             {note && <span className="sub-badge">{note}</span>}
           </span>
-          <span className="row gap-6 tiny muted" style={{ marginTop: 2 }}>
+          <span className="row gap-6 tiny muted row-facts" style={{ marginTop: 2 }}>
             <span className="club">{p.club_short ?? '—'}</span>
             {p.locked
               ? <span className="locked"><IconLock /> {p.minutes > 0 ? `${p.minutes}'` : 'Kicked off'}</span>

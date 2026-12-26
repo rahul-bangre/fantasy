@@ -259,7 +259,7 @@ export default function SquadPitch ({
              own overflow. The row stretches its slots to match each other, so
              one long name still leaves a tidy line of equal boxes. */
           min-height: ${compact ? '54px' : '58px'};
-          padding: 2px 7px;
+          padding: 2px 4px;
           display: flex;
           flex-direction: column;
           align-items: center;
@@ -378,6 +378,13 @@ export default function SquadPitch ({
           overflow-wrap: break-word;
           word-break: normal;
           color: var(--fg);
+        }
+        /* The narrowest phones: a five-across row leaves each name about
+           fifty pixels, so set them a size down and a little condensed
+           before any of them has to break mid-word. */
+        @media (max-width: 360px) {
+          .slot-name { font-size: 10px; font-stretch: 88%; }
+          .slot { padding: 2px 2px; }
         }
         /* Tinted from the block it sits on, never grey — grey on a coloured
            surface always reads as a mistake. */
