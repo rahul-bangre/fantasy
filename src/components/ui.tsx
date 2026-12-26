@@ -49,7 +49,10 @@ export function PageHead ({ title, meta, aside, below, size = 'compact' }: {
   return (
     <header className="page-head-compact">
       <div className="grow" style={{ minWidth: 0 }}>
-        <h1 className="page-title truncate">{title}</h1>
+        {/* A plain title is one line. A title that is itself a control sets
+            its own wrapping, and must not be clipped: its hit area is taller
+            than the type. */}
+        <h1 className={typeof title === 'string' ? 'page-title truncate' : 'page-title'}>{title}</h1>
         {meta && <p className="page-meta">{meta}</p>}
         {below && <div className="page-below">{below}</div>}
       </div>
