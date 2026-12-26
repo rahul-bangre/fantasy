@@ -20,10 +20,12 @@ export function Eyebrow ({ children }: { children: ReactNode }) {
  * its own. So the context moves underneath, where it reads as the second half
  * of the sentence, and the title gets the top of the page to itself.
  */
-export function PageHead ({ title, meta, aside, size = 'compact' }: {
+export function PageHead ({ title, meta, aside, below, size = 'compact' }: {
   title: ReactNode
   meta?: ReactNode
   aside?: ReactNode
+  /** A control that belongs to the heading, set under it. Compact only. */
+  below?: ReactNode
   /**
    * `display` is marketing scale, for the signed-out landing page.
    * `compact` is the in-app default: a 54px condensed headline reading
@@ -49,6 +51,7 @@ export function PageHead ({ title, meta, aside, size = 'compact' }: {
       <div className="grow" style={{ minWidth: 0 }}>
         <h1 className="page-title truncate">{title}</h1>
         {meta && <p className="page-meta">{meta}</p>}
+        {below && <div className="page-below">{below}</div>}
       </div>
       {aside}
     </header>
@@ -251,6 +254,54 @@ export function Segmented<T extends string> ({
           {o.label}
         </button>
       ))}
+    </div>
+  )
+}
+
+/**
+ * Step through gameweeks, or jump to one.
+ *
+ * This used to be a Segmented strip with a cell per gameweek. That was fine in
+ * August; by Christmas it was twenty cells in a header column, and on a phone
+ * the strip pushed the whole page a thousand pixels wide — the team name and
+ * the score scrolled off, and reaching GW 4 meant dragging sideways through
+ * fifteen others. A season is thirty-eight of these, so the control has to be
+ * the same size whichever one you are on: one back, one forward, and the
+ * platform's own picker (a wheel on a phone) for anything further.
+ */
+export function GwStepper ({ value, options, onChange }: {
+  value: number
+  options: { id: number; note?: string }[]
+  onChange: (gw: number) => void
+}) {
+  const i = options.findIndex(o => o.id === value)
+  const prev = options[i - 1]
+  const next = options[i + 1]
+  const note = options[i]?.note
+  return (
+    <div className="gw-step" role="group" aria-label="Gameweek">
+      <button type="button" aria-label="Previous gameweek" disabled={!prev}
+        onClick={() => prev && onChange(prev.id)}>
+        <IconChevron dir="left" />
+      </button>
+      <label className="gw-step-pick">
+        <span className="gw-step-label">
+          GW {value}{note && <em>{note}</em>}
+          <IconChevron dir="down" size={11} />
+        </span>
+        <select aria-label="Choose a gameweek" value={value}
+          onChange={e => onChange(Number(e.target.value))}>
+          {options.map(o => (
+            <option key={o.id} value={o.id}>
+              Gameweek {o.id}{o.note ? ` · ${o.note}` : ''}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button type="button" aria-label="Next gameweek" disabled={!next}
+        onClick={() => next && onChange(next.id)}>
+        <IconChevron dir="right" />
+      </button>
     </div>
   )
 }
