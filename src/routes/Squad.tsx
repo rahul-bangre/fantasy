@@ -707,7 +707,8 @@ export default function Squad () {
         }
         @media (max-width: 359px) {
           .squad-controls { gap: 4px; }
-          .gw-step > button { width: 30px; }
+          .squad-controls .gw-step > button { width: 32px; }
+          .gw-step-label { font-size: 13.5px; }
           .shape-pick { gap: 5px; font-size: 13px; }
         }
         .bench-list, .formations { display: none; }
@@ -721,6 +722,23 @@ export default function Squad () {
           .bench-list { display: block; }
           .formations { display: grid; grid-template-columns: repeat(4, 1fr); }
           .formations button { padding: 0; }
+        }
+        /* A phone on its side: the pitch down one half, everything else down the
+           other, so neither is a strip between two bars. */
+        @media (max-height: 480px) and (min-width: 560px) and (max-width: 879px) {
+          .squad-grid {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            grid-template-rows: auto 1fr;
+            grid-template-areas: 'pitch head' 'pitch side';
+            column-gap: 20px;
+          }
+          .squad-pitch:has(.pitch) { margin: 0; padding-top: 12px; }
+          .squad-pitch .pitch { border-radius: 16px; }
+          .squad-side { margin-top: 8px; }
+          .squad-controls { gap: 4px; }
+          .squad-controls .gw-step > button { width: 32px; }
+          .gw-step-label { font-size: 13.5px; }
+          .shape-pick { gap: 5px; font-size: 13px; }
         }
         /* Unreachable rather than absent: the band is eight shapes whether or
            not Saturday has happened. */

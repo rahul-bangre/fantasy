@@ -130,12 +130,18 @@ cards on cool grey.
 
 **One typeface, sentence case.** Onest, self-hosted as a variable font. Size and
 weight carry the emphasis; nothing is set in tracked-out capitals. Figures are
-tabular throughout, so every column of points lines up.
+proportional, because Onest's 1 is so narrow that equal-width cells pull 11 apart;
+only the draft clock and the gameweek grid are tabular.
 
 **Colour is a role.** Green is the app talking to you: the primary action, the
 current selection, your own row. Red means live or irreversible, gold is a
 warning. Positions are deliberately *not* colour-coded. The accent tokens are
 still named `--uv`, after the violet they replaced.
+
+**Light and dark are one set of roles.** Both palettes live at the top of
+`global.css`; the dark one is `:root[data-theme='dark']`. The app follows the
+device until someone presses the switch in the header (`src/lib/theme.ts`). Never
+write a colour into a component: give it a token, so it exists in both.
 
 In season there are five tabs: Squad, Players, Trades, League and Chat. League
 holds the table, the predictions and the finished draft board.

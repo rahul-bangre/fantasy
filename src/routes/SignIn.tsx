@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { supabase, readableError } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
-import { Loading, Notice } from '../components/ui'
+import { Loading, Notice, ThemeToggle } from '../components/ui'
 import SquadPitch from '../components/SquadPitch'
 
 export default function SignIn () {
@@ -63,11 +63,14 @@ export default function SignIn () {
         paddingTop: 'env(safe-area-inset-top)'
       }}>
         <div style={{
-          maxWidth: 1240, margin: '0 auto', padding: '16px var(--gut)',
+          maxWidth: 1240, margin: '0 auto', padding: '6px var(--gut)',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16
         }}>
           <div className="wordmark">Gaffer</div>
-          <span className="eyebrow">Fantasy Premier League</span>
+          <div className="masthead-end">
+            <span className="eyebrow">Fantasy Premier League</span>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 
@@ -214,10 +217,10 @@ export default function SignIn () {
 
         /* Sign in / create account: an underline, the same device the desktop
            tab strip uses, so the app only teaches you one idea of "selected". */
-        .mode-tabs { margin-bottom: 24px; border-bottom: 1px solid var(--rule); }
+        .mode-tabs { margin: -10px 0 24px; border-bottom: 1px solid var(--rule); }
         .mode-tabs button {
           position: relative;
-          background: none; border: 0; padding: 0 0 12px; cursor: pointer;
+          background: none; border: 0; padding: 10px 0 14px; cursor: pointer;
           color: var(--fg-3);
           transition: color .16s var(--ease);
         }
@@ -237,7 +240,11 @@ export default function SignIn () {
           box-shadow: var(--card);
           overflow: hidden;
         }
-        .facts { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+        /* Four facts: two and two, or all in a line. Never three and a hole. */
+        .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        @media (min-width: 640px) and (max-width: 939px), (min-width: 1100px) {
+          .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        }
         .facts > div { background: var(--stock-2); padding: 18px 16px; }
         .facts dd { margin: 8px 0 0; line-height: 1.35; }
 

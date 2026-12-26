@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { useToast } from '../lib/toast'
 import type { Draft, Gameweek, League, Member, Trade } from '../lib/types'
-import { IconChat, IconChevron, IconDraft, IconPlayers, IconPredict, IconTable, IconTeam, IconTrade, Loading } from './ui'
+import { IconChat, IconChevron, IconDraft, IconPlayers, IconPredict, IconTable, IconTeam, IconTrade, Loading, ThemeToggle } from './ui'
 
 interface LeagueCtx {
   league: League
@@ -184,6 +184,7 @@ export default function LeagueLayout () {
             {state.isCommissioner && (
               <NavLink to={`${base}/commissioner`} className="masthead-link">Commissioner</NavLink>
             )}
+            <ThemeToggle />
             <button className="btn quiet account"
               title={`Signed in as ${name}`}
               onClick={() => { if (confirm(`Sign out of ${name}?`)) void signOut() }}>

@@ -4,6 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#FFFFFF" />
+    <!-- Both themes are ours, so Safari's Adaptive Dark Mode leaves the page alone. -->
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Before first paint, so dark never flashes white. src/lib/theme.ts takes over.
+      (function () {
+        var t
+        try { t = localStorage.getItem('theme') } catch (e) {}
+        if (t !== 'light' && t !== 'dark') {
+          t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        }
+        document.documentElement.dataset.theme = t
+      })()
+    </script>
     <meta name="description" content="A private Fantasy Premier League draft for you and five friends." />
     <title>Gaffer — Fantasy Premier League</title>
 
@@ -11,7 +24,12 @@
       Onest is self-hosted rather than pulled from Google Fonts: same origin,
       preloaded, and no third-party stylesheet blocking the first paint.
     -->
-    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <!-- Named for the design it belongs to: Safari keeps an icon for as long as its
+         address stays the same. The PNGs are for Safari, tabs and home screen. -->
+    <link rel="icon" href="/icon-green.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icon-green-96.png" type="image/png" sizes="96x96" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Gaffer" />
 
     <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin />
   </head>

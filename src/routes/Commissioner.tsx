@@ -111,7 +111,7 @@ export default function Commissioner () {
           <ul className="list">
             {accepted.slice(0, 10).map(t => (
               <li key={t.id} className="list-row">
-                <span className="grow small truncate">
+                <span className="grow small feed-line">
                   {teamName.get(t.proposer_id)} ⇄ {teamName.get(t.receiver_id)}
                   <span className="tiny muted"> · {relativeTime(t.created_at)}</span>
                 </span>

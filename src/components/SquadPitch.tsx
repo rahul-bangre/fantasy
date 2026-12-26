@@ -15,6 +15,11 @@ export interface PitchPlayer {
   kit?: number
 }
 
+/** The longest part of a name that has to stay on one line, in letters. An m or
+    a w is counted as one and a half, because it is that wide. */
+const longestWord = (name: string) =>
+  Math.max(...name.split(/(?<=[-.])|\s/).map(w => w.length + (w.match(/[mw]/gi)?.length ?? 0) / 2))
+
 /**
  * The squad as a shape rather than a list: 2/5/5/4 laid out on a pitch, empty
  * slots dashed until you fill them. During a draft it answers "what do I still
@@ -131,7 +136,8 @@ export default function SquadPitch ({
                     <Kit code={p.kit} gk={pos === 'GK'} size={compact ? 32 : 46} />
                     {/* A zero-width space after a full stop lets "B.Fernandes" break
                         at the initial instead of through the surname. */}
-                    <span className="slot-name">{p.name.replace(/\.(?=\S)/g, '.\u200b')}</span>
+                    <span className="slot-name"
+                      style={{ '--word': longestWord(p.name) } as React.CSSProperties}>{p.name.replace(/\.(?=\S)/g, '.\u200b')}</span>
                     {/* The one thing the pitch could not say before: this man
                         did not play, and the bench has already covered him. */}
                     {isSubbed && <span className="slot-sub">Subbed off</span>}
@@ -179,7 +185,7 @@ export default function SquadPitch ({
                 // of dashed boxes turns the pitch into a form; a single mark
                 // says "nobody here yet" and lets the filled slots carry the
                 // reading.
-                <div className="slot" key={`${pos}-${i}`} aria-label={`Empty ${pos}`}>
+                <div className="slot" key={`${pos}-${i}`} role="img" aria-label={`Empty ${pos}`}>
                   <span className="slot-dot" />
                 </div>
               ))}
@@ -240,8 +246,9 @@ export default function SquadPitch ({
           gap: 6px;
         }
         .slot {
-          --plate: #FFFFFF;
+          --plate: var(--plate-base);
           --plate-fg: var(--fg);
+          container-type: inline-size;
           flex: 1 1 0;
           min-width: 0;
           max-width: 88px;
@@ -256,12 +263,21 @@ export default function SquadPitch ({
           transition: opacity .2s var(--ease);
         }
         .pitch.is-compact .slot { max-width: 72px; }
+        /* An unfolded iPhone Duo or a small tablet: more pitch than the players
+           would fill at phone size, so it is wider than it is long and they grow. */
+        @media (min-width: 600px) and (max-width: 879px) and (min-height: 481px) {
+          .pitch.is-xi::before { padding-top: 98%; }
+          .pitch.is-xi .pitch-row { gap: 14px; }
+          .pitch.is-xi .slot { max-width: 108px; }
+          .pitch.is-xi .kit { width: 58px; height: 58px; }
+          .pitch.is-xi .slot-name { --name: 13px; }
+        }
         @media (min-width: 1000px) {
           .pitch.is-xi { padding: 16px 24px; }
           .pitch.is-xi .pitch-row { gap: 18px; }
           .pitch.is-xi .slot { max-width: 104px; }
           .pitch.is-xi .kit { width: 58px; height: 58px; }
-          .pitch.is-xi .slot-name { font-size: 13px; }
+          .pitch.is-xi .slot-name { --name: 13px; }
         }
         button.slot { font: inherit; color: inherit; cursor: pointer; }
         button.slot:disabled { cursor: default; }
@@ -276,7 +292,10 @@ export default function SquadPitch ({
           border-radius: 6px;
           background: var(--plate);
           color: var(--plate-fg);
-          font-size: 11.5px;
+          /* As big as it goes without breaking a word: --word is the longest run
+             of letters in his name, and a letter averages .58 of the type size. */
+          --name: 11.5px;
+          font-size: clamp(7.5px, calc((100cqw - 4px) / (var(--word, 8) * .58)), var(--name));
           font-weight: 650;
           line-height: 1.15;
           letter-spacing: -.02em;
@@ -287,13 +306,10 @@ export default function SquadPitch ({
           -webkit-box-orient: vertical;
           overflow-wrap: break-word;
         }
-        .pitch.is-compact .slot-name { font-size: 10.5px; padding: 3px 1px; }
+        .pitch.is-compact .slot-name { --name: 10.5px; padding: 3px 1px; }
         /* Six across is as tight as a squad gets: the flex spent in midfield. */
         .pitch-row.is-six { gap: 4px; }
-        .pitch-row.is-six .slot-name { font-size: 9.5px; letter-spacing: -.035em; padding: 3px 0; }
-        @media (min-width: 640px) {
-          .pitch:not(.is-compact) .is-six .slot-name { font-size: 11.5px; }
-        }
+        .pitch-row.is-six .slot-name { --name: 11px; letter-spacing: -.035em; padding: 3px 1px; }
         .slot-name:not(:last-child) { border-radius: 6px 6px 0 0; }
         /* Score, club or caption: whatever the slot has to say under the name. */
         .slot-pts, .slot-club, .slot-sub, .slot-note {
@@ -316,22 +332,23 @@ export default function SquadPitch ({
         /* The one you chose, and the slot a drag would land on. */
         .slot.is-selected, .slot.is-over {
           --plate: #FFD84D;
+          --plate-fg: #13211C;
           box-shadow: 0 0 0 3px #FFD84D;
         }
         /* On the bench: a tinted plate and a quieter shirt. */
-        .slot.is-bench { --plate: #CFE8DA; }
+        .slot.is-bench { --plate: var(--plate-bench); }
         .slot.is-bench .kit { opacity: .72; }
         /* Not a candidate. Still drawn, because "why can't I drop a defender"
            is answered by seeing the defenders sitting there faded. */
         .slot.is-dim { opacity: .38; }
         /* The hole a drag came out of. */
         .slot.is-dragging { opacity: .3; }
-        .slot.is-locked { --plate: #E9EEEB; }
+        .slot.is-locked { --plate: var(--plate-locked); }
         /* Struck through rather than dimmed: his nil has been covered. */
         .slot.is-subbed .slot-name { text-decoration: line-through; --plate-fg: var(--fg-3); }
         .slot.is-subbed .kit { opacity: .55; }
         /* The drop that is still open to you for the week being played. */
-        .slot-note { background: #FFD84D; color: var(--fg); }
+        .slot-note { background: #FFD84D; color: #13211C; }
         .slot-dot {
           width: 34px;
           height: 34px;
@@ -340,7 +357,7 @@ export default function SquadPitch ({
         }
         @media (max-width: 360px) {
           .pitch-row { gap: 4px; }
-          .slot-name { font-size: 10.5px; }
+          .slot-name { --name: 11px; }
         }
       `}</style>
     </div>

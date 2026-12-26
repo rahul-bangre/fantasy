@@ -376,12 +376,12 @@ export default function Players () {
                     <span className="grow" style={{ minWidth: 0 }}>
                       <span className="name truncate" style={{ display: 'block' }}>{p.web_name}</span>
                       <span className="row gap-6 tiny muted market-meta">
-                        <span>{p.position}<span className="only-wide"> · {p.club_short ?? '—'}</span></span>
+                        <span>{p.position}<span className="only-wide"> · {p.club_short ?? '—'}</span>
                         {!(free && justDropped.has(p.id)) && crests.nextFixture.has(p.team_id ?? -1) && (
                           <span className="only-phone">
-                            · next {fixtureLabel(crests.nextFixture.get(p.team_id ?? -1))}
+                            {' '}· next {fixtureLabel(crests.nextFixture.get(p.team_id ?? -1))}
                           </span>
-                        )}
+                        )}</span>
                         {/* Last season used to live here because it had no
                             column. It has one now, and printing "84 last
                             season" beside a column headed LAST reading 84 is
@@ -541,7 +541,7 @@ export default function Players () {
                 {moves.slice(0, 8).map(m => (
                   <li key={m.id} className="list-row move-row">
                     <span className="grow" style={{ minWidth: 0 }}>
-                      <span className="small truncate" style={{ display: 'block' }}>
+                      <span className="small feed-line">
                         <strong style={{ fontWeight: 650 }}>
                           {m.member_id === me.id ? 'You' : m.team_name ?? 'A manager'}
                         </strong>{' '}

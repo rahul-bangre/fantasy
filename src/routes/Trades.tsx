@@ -72,10 +72,10 @@ export default function Trades () {
             return (
               <button key={m.id} className="partner" disabled={!open}
                 onClick={() => setComposing(m.id)}>
-                <span className="partner-team truncate">{m.team_name}</span>
+                <span className="partner-team">{m.team_name}</span>
                 <span className="tiny muted truncate">{m.profiles?.name ?? 'Manager'}</span>
                 <span className="partner-foot">
-                  <span className="num tiny muted">{squad.length} players</span>
+                  <span className="num tiny muted">{squad.length} {squad.length === 1 ? 'player' : 'players'}</span>
                   <span className="num tiny">{points} pts</span>
                 </span>
               </button>

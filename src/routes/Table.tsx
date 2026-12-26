@@ -102,7 +102,7 @@ export default function Table () {
                       <span className="name truncate" style={{ display: 'block' }}>
                         {r.team_name}{r.member_id === me.id && <span className="tiny muted"> · you</span>}
                       </span>
-                      <span className="tiny muted truncate">
+                      <span className="tiny muted truncate" style={{ display: 'block' }}>
                         {r.manager_name}
                         {r.rank === 1 && league.status === 'completed' && ' · Champion'}
                         {r.bonus_points > 0 && ` · +${r.bonus_points} predicted`}
@@ -150,7 +150,7 @@ export default function Table () {
             {activity.map(t => (
               <li key={t.id} className="list-row">
                 <span className="grow" style={{ minWidth: 0 }}>
-                  <span className="small truncate" style={{ display: 'block' }}>
+                  <span className="small feed-line">
                     <strong style={{ fontWeight: 600 }}>
                       {t.member_id ? nameOf.get(t.member_id) ?? 'A manager' : 'Commissioner'}
                     </strong>

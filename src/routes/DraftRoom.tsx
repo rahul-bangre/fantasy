@@ -253,9 +253,9 @@ export default function DraftRoom () {
             </p>
           </>
         ) : (
-          <div className="between wrap gap-16">
-            <div style={{ minWidth: 0 }}>
-              <h1 className="h2 truncate">
+          <div className="clock-row">
+            <div className="clock-turn">
+              <h1 className="h2">
                 {myTurn
                   ? (isAsync ? 'Your pick' : 'You’re on the clock')
                   : onClockTeam ?? '—'}
@@ -291,7 +291,7 @@ export default function DraftRoom () {
               )}
             </div>
 
-            <div style={{ textAlign: 'right', marginLeft: 'auto' }} hidden={isAsync}>
+            <div className="clock-time" hidden={isAsync}>
               {/* Test hook: the clock and the pick counter are the two things a
                   UI run has to read, and both were being matched by class until
                   a restyle moved those classes elsewhere. */}
@@ -450,11 +450,11 @@ export default function DraftRoom () {
                 // forwards — it means you owe none. The chip below says what
                 // the spare pick is doing.
                 <span key={p} className="tiny muted num"
-                  style={{ opacity: roomAt(p) ? 1 : .4 }}>
+                  style={{ opacity: roomAt(p) ? 1 : .8 }}>
                   {p} {myCounts[p]}/{POS_MIN[p]}
                 </span>
               ))}
-              <span className="tiny num" style={{ opacity: spare ? 1 : .4 }}>
+              <span className="tiny num" style={{ opacity: spare ? 1 : .8 }}>
                 {spare
                   ? '· flex free'
                   : `· flex on ${POSITIONS.find(p => myCounts[p] > POS_MIN[p])}`}

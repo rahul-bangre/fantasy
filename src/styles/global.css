@@ -80,6 +80,26 @@
   --gold-deep: #FFF5DA;
   --gold-line: #EBD594;
 
+  /* ---- type on a tinted block ---- */
+  --live-text: #8F1730;
+  --up-text:   #085C38;
+  --gold-text: #6B4B00;
+
+  /* ---- small parts that do not follow from the above ---- */
+  --edge:       #9FB0A8;   /* an outline that has to be seen */
+  --lit:        #FFFFFF;   /* the chosen cell of a segmented control */
+  --veil:       rgba(255, 255, 255, .6);
+  --scrim:      rgba(19, 33, 28, .45);
+  --uv-press:   #064F30;
+  --live-press: #A81833;
+  --uv-chip:    #D6EFE1;
+  --bar:        #B9D9C8;
+  --mine:       rgba(10, 122, 74, .04);
+  --kit-blank:    #DCE4E0;
+  --plate-base:   #FFFFFF;
+  --plate-locked: #E9EEEB;
+  --plate-bench:  #CFE8DA;
+
   /* ---- compatibility aliases -------------------------------------------
      Screens still name colours from the previous palette in inline styles.
      Mapping them here means the theme is defined in exactly one place. */
@@ -116,7 +136,11 @@
   --s-5: 24px; --s-6: 36px; --s-7: 56px; --s-8: 88px;
 
   --page:   1120px;
-  --gut:    clamp(20px, 4.5vw, 44px);
+  /* Held sideways, the camera housing eats into one end of the screen. Both
+     gutters clear it, so nothing jumps when the phone is turned the other way. */
+  --gut:    max(clamp(20px, 4.5vw, 44px),
+                calc(env(safe-area-inset-left) + 12px),
+                calc(env(safe-area-inset-right) + 12px));
   --tabbar: calc(58px + env(safe-area-inset-bottom));
   --head-h: calc(57px + env(safe-area-inset-top));
 
@@ -127,9 +151,77 @@
   --card: 0 1px 2px rgba(19, 33, 28, .08);
   --lift: 0 18px 44px -12px rgba(19, 33, 28, .3);
 
-  color-scheme: light;
+  /* "only" keeps Safari's Adaptive Dark Mode from repainting a page whose
+     reader asked for light. */
+  color-scheme: only light;
   accent-color: var(--uv);
 }
+
+/* Dark. The same roles on a green-black ground. Raised things get lighter
+   instead of casting a shadow, and the accents brighten to hold their contrast.
+   src/lib/theme.ts decides which one is on. */
+:root[data-theme='dark'] {
+  --stock-0:  #121615;
+  --stock-1:  #171D1B;
+  --stock-2:  #1B211F;
+  --stock-3:  #252D2A;
+  --track:    #262E2B;
+
+  --rule:   #2B3431;
+  --rule-2: #434F4A;
+
+  --fg:     #E9EFEC;
+  --fg-2:   #B9C5BF;
+  --fg-3:   #98A69F;
+
+  --uv-block: #163024;
+  --uv-line:  #2C5F47;
+  --uv:       #35B57C;
+  --uv-lift:  #62D49D;
+  --uv-ink:   #06180F;
+  --uv-sel:   #183327;
+  --uv-soft:  #A3C9B6;
+
+  --grass:      #147A4D;
+  --grass-2:    #116E45;
+  --grass-line: rgba(255, 255, 255, .3);
+  --plate-deep: #06291A;
+
+  --live:      #FF6F86;
+  --live-deep: #36191F;
+  --live-line: #6D3340;
+  --live-ink:  #2B060E;
+  --up:        #4FCB90;
+  --up-deep:   #163024;
+  --gold:      #E8BE55;
+  --gold-deep: #30280F;
+  --gold-line: #5F4F20;
+
+  --live-text: #F7B6C1;
+  --up-text:   #A5E3C4;
+  --gold-text: #F0D48C;
+
+  --edge:       #5F6E67;
+  --lit:        #3D4843;
+  --veil:       rgba(255, 255, 255, .08);
+  --scrim:      rgba(0, 0, 0, .62);
+  --uv-press:   #2A9A68;
+  --live-press: #FF8C9F;
+  --uv-chip:    #1D4632;
+  --bar:        #2F5E49;
+  --mine:       rgba(98, 212, 157, .07);
+  --kit-blank:    #B9C5BF;
+  --plate-base:   #1B211F;
+  --plate-locked: #2A3330;
+  --plate-bench:  #21392E;
+
+  --card: 0 0 0 1px var(--rule);
+  --lift: 0 18px 44px -12px rgba(0, 0, 0, .8);
+
+  color-scheme: dark;
+}
+/* Some badges are navy or black on nothing. A hairline of light finds the edge. */
+:root[data-theme='dark'] .crest { filter: drop-shadow(0 0 .6px rgba(255, 255, 255, .9)); }
 
 /* --------------------------------------------------------------- reset --- */
 
@@ -178,7 +270,7 @@ input, textarea { caret-color: var(--uv-lift); }
 ::-webkit-scrollbar { width: 11px; height: 11px; }
 ::-webkit-scrollbar-track { background: var(--stock-0); }
 ::-webkit-scrollbar-thumb { background: var(--rule-2); border: 3px solid var(--stock-0); }
-::-webkit-scrollbar-thumb:hover { background: #9FB0A8; }
+::-webkit-scrollbar-thumb:hover { background: var(--edge); }
 * { scrollbar-color: var(--rule-2) var(--stock-0); }
 
 /* ---------------------------------------------------------- typography --- */
@@ -241,11 +333,11 @@ a.eyebrow:hover, button.eyebrow:hover { color: var(--fg); }
   color: var(--fg-2);
 }
 
-/* Figures line up in a column and sit at one weight heavier than the prose
-   around them, the way a printed league table sets them. */
+/* One weight heavier than the prose around them. Set proportionally: Onest's 1
+   is half the width of its 0, so in equal-width cells 11 came apart into 1 1.
+   Only what ticks (the clock) or stacks digit over digit is tabular. */
 .num {
-  font-variant-numeric: tabular-nums lining-nums;
-  font-feature-settings: 'tnum' 1, 'lnum' 1;
+  font-variant-numeric: lining-nums;
   font-weight: 550;
   letter-spacing: -.01em;
 }
@@ -253,7 +345,7 @@ a.eyebrow:hover, button.eyebrow:hover { color: var(--fg); }
 /* Big figures — the clock, a score, an invite code. Tight, and set solid. */
 .figure {
   font-weight: 750;
-  font-variant-numeric: tabular-nums lining-nums;
+  font-variant-numeric: lining-nums;
   line-height: .95;
   letter-spacing: -.04em;
 }
@@ -353,9 +445,9 @@ a.eyebrow:hover, button.eyebrow:hover { color: var(--fg); }
   flex: none;
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
-  margin-left: -7px;
+  width: 40px;
+  height: 44px;
+  margin: 0 -8px 0 -13px;
   padding: 0;
   border: 0;
   background: none;
@@ -366,6 +458,25 @@ a.eyebrow:hover, button.eyebrow:hover { color: var(--fg); }
   transition: color .16s var(--ease), background .16s var(--ease);
 }
 .back-link:hover { color: var(--fg); background: var(--stock-2); }
+
+/* The switch between light and dark: the same quiet glyph at the other end. */
+.theme-toggle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 44px;
+  margin: 0 -8px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--fg-2);
+  cursor: pointer;
+  transition: color .16s var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.theme-toggle:hover { color: var(--fg); }
 
 /* Sits beside the league name: what state this league is in, said quietly. */
 .status-tag {
@@ -416,7 +527,7 @@ a.eyebrow:hover, button.eyebrow:hover { color: var(--fg); }
     transition: color .16s var(--ease), background .16s var(--ease);
   }
   .tabs-desktop a:hover { background: var(--stock-3); }
-  .tabs-desktop a.active { background: var(--fg); color: #FFFFFF; }
+  .tabs-desktop a.active { background: var(--fg); color: var(--stock-2); }
 }
 .masthead-end { display: flex; align-items: center; justify-content: flex-end; gap: var(--s-4); flex: none; }
 .masthead-link { display: none; font-size: 13px; font-weight: 550; color: var(--fg-2); }
@@ -436,7 +547,8 @@ a.eyebrow:hover, button.eyebrow:hover { color: var(--fg); }
 .league-nav.is-wide { max-width: var(--page); }
 .league-nav .seg { width: 100%; }
 @media (min-width: 640px) { .league-nav .seg { width: 340px; } }
-.league-links { display: flex; gap: var(--s-4); margin-top: var(--s-6); font-size: 14.5px; font-weight: 600; color: var(--uv-lift); }
+.league-links a { padding: 11px 0; }
+.league-links { display: flex; gap: var(--s-5); margin-top: var(--s-5); font-size: 14.5px; font-weight: 600; color: var(--uv-lift); }
 @media (min-width: 1080px) { .league-links { display: none; } }
 
 .tabbar {
@@ -448,7 +560,7 @@ a.eyebrow:hover, button.eyebrow:hover { color: var(--fg); }
   grid-auto-columns: 1fr;
   background: var(--stock-2);
   border-top: 1px solid var(--rule);
-  padding-bottom: env(safe-area-inset-bottom);
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 @media (min-width: 880px) { .tabbar { display: none; } }
 
@@ -512,7 +624,7 @@ a.card:hover, button.card:hover { background: var(--stock-3); }
   background: var(--live-deep);
   border-color: var(--live-line);
 }
-.slab.red .muted, .slab.red .eyebrow { color: #8C3547; }
+.slab.red .muted, .slab.red .eyebrow { color: var(--live-text); }
 
 /* A ghost button on a coloured block has to take its edge from that block —
    the neutral hairline it uses on black disappears completely here. */
@@ -522,7 +634,7 @@ a.card:hover, button.card:hover { background: var(--stock-3); }
 }
 .slab.green .btn.ghost:hover:not(:disabled),
 .slab.red .btn.ghost:hover:not(:disabled) {
-  background: rgba(255, 255, 255, .6);
+  background: var(--veil);
   border-color: var(--fg-3);
 }
 
@@ -551,7 +663,7 @@ a.card:hover, button.card:hover { background: var(--stock-3); }
   -webkit-tap-highlight-color: transparent;
 }
 .btn:hover:not(:disabled)  { background: var(--uv-lift); }
-.btn:active:not(:disabled) { background: #064F30; }
+.btn:active:not(:disabled) { background: var(--uv-press); }
 .btn:disabled { opacity: .4; cursor: not-allowed; }
 
 .btn.block { width: 100%; }
@@ -567,7 +679,7 @@ a.card:hover, button.card:hover { background: var(--stock-3); }
 .btn.ghost:active:not(:disabled) { background: var(--track); }
 
 .btn.danger { --btn-bg: var(--live); --btn-fg: var(--live-ink); }
-.btn.danger:hover:not(:disabled) { background: #A81833; }
+.btn.danger:hover:not(:disabled) { background: var(--live-press); }
 
 /* Text-only. Underlines on hover, because a control that only changes colour
    is a control you have to guess at. */
@@ -584,6 +696,12 @@ a.card:hover, button.card:hover { background: var(--stock-3); }
   background: transparent;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* Same look, thumb-sized reach. */
+@media (pointer: coarse) {
+  .btn.quiet { min-height: 44px; min-width: 40px; }
+  .btn.sm { min-height: 40px; }
 }
 
 /* --------------------------------------------------------------- forms --- */
@@ -608,7 +726,7 @@ a.card:hover, button.card:hover { background: var(--stock-3); }
   font-weight: 450;
   transition: border-color .16s var(--ease), background .16s var(--ease);
 }
-.input:hover { border-color: #9FB0A8; }
+.input:hover { border-color: var(--edge); }
 .input:focus {
   outline: 2px solid var(--uv-lift);
   outline-offset: -1px;
@@ -676,7 +794,7 @@ a.card:hover, button.card:hover { background: var(--stock-3); }
 }
 /* Goalkeepers are the one position you can't substitute across, so they get
    the one differentiator. */
-.pos.GK { color: var(--fg); border-color: #9FB0A8; background: var(--stock-3); }
+.pos.GK { color: var(--fg); border-color: var(--edge); background: var(--stock-3); }
 /* The flex isn't a position, it's a slot you decide. Drawn as the outline of a
    chip rather than a filled one. */
 .pos.FLEX { border-style: dashed; background: transparent; color: var(--fg-3); }
@@ -732,6 +850,8 @@ a.card:hover, button.card:hover { background: var(--stock-3); }
 .thead + ul > :first-child .list-row { border-top-left-radius: var(--r); border-top-right-radius: var(--r); }
 .list > :last-child .list-row, .list > .list-row:last-child,
 .thead + ul > :last-child .list-row { border-bottom-left-radius: var(--r); border-bottom-right-radius: var(--r); }
+/* Nothing in it, nothing drawn: an empty list is otherwise a stray line. */
+.list:empty { display: none; }
 /* A sheet is already a white card; its lists only need an edge. */
 .sheet .list { box-shadow: 0 0 0 1px var(--rule); }
 /* The ring is drawn inside the row, where the next row can't cover it. */
@@ -802,7 +922,7 @@ a.list-row.is-you:hover, button.list-row.is-you:hover:not(:disabled) { backgroun
   transition: color .14s var(--ease), border-color .14s var(--ease);
 }
 /* A thumb is not a cursor: taller where the pointer is one. */
-@media (pointer: coarse) { .nudge { height: 40px; } }
+@media (pointer: coarse) { .nudge { width: 38px; height: 44px; } }
 .nudge:hover:not(:disabled) { color: var(--fg); border-color: var(--rule-2); }
 .nudge:disabled { opacity: .3; cursor: not-allowed; }
 
@@ -831,8 +951,10 @@ a.list-row.is-you:hover, button.list-row.is-you:hover:not(:disabled) { backgroun
   z-index: 5;
   background: var(--stock-0);
   display: flex;
+  align-items: center;
+  min-height: 40px;
   gap: 10px;
-  padding: 10px 14px 8px;
+  padding: 0 14px;
   font-size: 12.5px;
   font-weight: 600;
   color: var(--fg-3);
@@ -893,7 +1015,7 @@ a.list-row.is-you:hover, button.list-row.is-you:hover:not(:disabled) { backgroun
 }
 .seg button:hover, .seg a:hover { color: var(--fg); }
 .seg button[aria-pressed='true'], .seg a.active {
-  background: var(--stock-2);
+  background: var(--lit);
   color: var(--fg);
   box-shadow: 0 1px 2px rgba(19, 33, 28, .14);
 }
@@ -945,12 +1067,11 @@ a.list-row.is-you:hover, button.list-row.is-you:hover:not(:disabled) { backgroun
   font-size: 14.5px;
   font-weight: 650;
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
 }
 .gw-step-label em {
   padding: 2px 8px;
   border-radius: 9px;
-  background: #D6EFE1;
+  background: var(--uv-chip);
   color: var(--uv-lift);
   font-style: normal;
   font-size: 12px;
@@ -1014,7 +1135,7 @@ a.list-row.is-you:hover, button.list-row.is-you:hover:not(:disabled) { backgroun
   margin-right: 2px;
   font-size: 12px;
   font-weight: 700;
-  color: #8C3547;               /* tinted from the crimson block it sits on */
+  color: var(--live-text);               /* tinted from the crimson block it sits on */
 }
 
 /* --------------------------------------------------------- trades ------- */
@@ -1058,9 +1179,9 @@ a.list-row.is-you:hover, button.list-row.is-you:hover:not(:disabled) { backgroun
 /* A notice is prose, so it takes a reading measure even when its column is
    1120px wide. Past about 75 characters the eye starts losing the line. */
 .notice, .notice > * { max-width: 72ch; }
-.notice.error { border-color: var(--live-line); background: var(--live-deep); color: #8F1730; }
-.notice.good  { border-color: var(--uv-line); background: var(--up-deep);   color: #085C38; }
-.notice.warn  { border-color: var(--gold-line); background: var(--gold-deep); color: #6B4B00; }
+.notice.error { border-color: var(--live-line); background: var(--live-deep); color: var(--live-text); }
+.notice.good  { border-color: var(--uv-line); background: var(--up-deep);   color: var(--up-text); }
+.notice.warn  { border-color: var(--gold-line); background: var(--gold-deep); color: var(--gold-text); }
 
 /* ------------------------------------------------------------- sheet ----- */
 
@@ -1068,7 +1189,7 @@ a.list-row.is-you:hover, button.list-row.is-you:hover:not(:disabled) { backgroun
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(19, 33, 28, .45);
+  background: var(--scrim);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -1101,7 +1222,8 @@ a.list-row.is-you:hover, button.list-row.is-you:hover:not(:disabled) { backgroun
   align-items: center;
   justify-content: space-between;
   gap: var(--s-3);
-  padding: 16px 20px 14px;
+  min-height: 60px;
+  padding: 8px 20px;
   border-bottom: 1px solid var(--rule);
 }
 .sheet-body { padding: var(--s-5) 20px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
@@ -1167,8 +1289,8 @@ a.list-row.is-you:hover, button.list-row.is-you:hover:not(:disabled) { backgroun
   box-shadow: var(--lift);
   animation: rise .22s var(--ease);
 }
-.toast.error { background: var(--live-deep); border-color: var(--live-line); color: #8F1730; }
-.toast.good  { background: var(--up-deep);   border-color: var(--uv-line); color: #085C38; }
+.toast.error { background: var(--live-deep); border-color: var(--live-line); color: var(--live-text); }
+.toast.good  { background: var(--up-deep);   border-color: var(--uv-line); color: var(--up-text); }
 
 /* One quiet entrance for the page, opacity only.
    `.page` wraps everything including modals, and even an identity transform
@@ -1211,6 +1333,22 @@ a.list-row.is-you:hover, button.list-row.is-you:hover:not(:disabled) { backgroun
   .sticky-head { position: static; top: auto; }
 }
 
+/* Whose turn, and how long they have. The time stays beside the name however
+   narrow the phone: it is the one number on the screen that is running out. */
+.clock-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+.clock-turn { min-width: 0; }
+.clock-turn .h2 { overflow-wrap: anywhere; }
+.clock-time { flex: none; text-align: right; }
+@media (max-width: 480px) {
+  .slab.sticky-head { padding: 18px; }
+  .clock-row .figure { font-size: 42px !important; }
+}
+
 /* ------------------------------------------------------------- standings --- */
 
 .stand-total { flex: none; width: 58px; text-align: right; }
@@ -1219,7 +1357,7 @@ a.list-row.is-you:hover, button.list-row.is-you:hover:not(:disabled) { backgroun
 /* Who is having the best week, which the season totals hide. */
 .week-bars { display: grid; gap: 13px; padding: var(--s-4); }
 .week-bar { display: grid; grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr) 2.2rem; align-items: center; gap: 10px; font-size: 13.5px; }
-.week-bar i { display: block; height: 12px; min-width: 4px; border-radius: 4px; background: #B9D9C8; }
+.week-bar i { display: block; height: 12px; min-width: 4px; border-radius: 4px; background: var(--bar); }
 .week-bar.is-you i { background: var(--uv); }
 .week-bar b { text-align: right; font-weight: 700; }
 
@@ -1298,6 +1436,7 @@ a.list-row.is-you:hover, button.list-row.is-you:hover:not(:disabled) { backgroun
 .partner:disabled { opacity: .4; cursor: not-allowed; }
 
 .partner-team {
+  overflow-wrap: anywhere;
   font-size: 17px;
   font-weight: 700;
   letter-spacing: -.01em;
@@ -1426,6 +1565,8 @@ a.list-row.is-you:hover, button.list-row.is-you:hover:not(:disabled) { backgroun
 /* Touch targets must not shrink with the density: 44px is the floor on a
    phone even where the visual row is tighter. */
 @media (pointer: coarse) {
+  .seg button, .seg a, .rules-jump a { min-height: 40px; }
+  .sort-th { min-height: 40px; }
   .list-row { min-height: 46px; }
 }
 
@@ -1463,7 +1604,7 @@ a.list-row.is-you:hover, button.list-row.is-you:hover:not(:disabled) { backgroun
   font-weight: 800;
   line-height: 1;
 }
-.shot-time { font-size: clamp(30px, 5.5vw, 46px); line-height: .9; }
+.shot-time { font-variant-numeric: tabular-nums; font-size: clamp(30px, 5.5vw, 46px); line-height: .9; }
 
 .shot-board { margin-top: var(--s-4); }
 .shot-board li {
@@ -1576,7 +1717,7 @@ a.list-row.is-you:hover, button.list-row.is-you:hover:not(:disabled) { backgroun
   vertical-align: middle;
   line-height: 1.15;
 }
-.board-cell.is-mine { background: rgba(10, 122, 74, .04); }
+.board-cell.is-mine { background: var(--mine); }
 .board-cell.is-taken { background: var(--uv-block); }
 .board-cell.is-taken.is-mine { background: var(--uv-sel); }
 .board-cell.is-now {
@@ -1585,7 +1726,7 @@ a.list-row.is-you:hover, button.list-row.is-you:hover:not(:disabled) { backgroun
 }
 
 .board-pick { display: block; font-size: 12px; color: var(--fg-3); }
-.board-faint { opacity: .4; }
+.board-faint { font-weight: 450; }
 .board-name {
   display: block;
   font-size: 12.5px;
@@ -1634,8 +1775,9 @@ a.list-row.is-you:hover, button.list-row.is-you:hover:not(:disabled) { backgroun
 
 .chat-log {
   flex: 1;
-  min-height: 180px;
-  max-height: 46vh;
+  min-height: 140px;
+  /* The header, the title, the field and the tabs take the rest. */
+  max-height: max(140px, calc(100dvh - var(--head-h) - var(--tabbar) - 158px));
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 4px 0;
@@ -1670,7 +1812,9 @@ a.list-row.is-you:hover, button.list-row.is-you:hover:not(:disabled) { backgroun
 }
 .msg:hover .msg-x, .msg-x:focus-visible { opacity: 1; }
 .msg-x:hover { color: var(--live); }
-@media (pointer: coarse) { .msg-x { opacity: .5; } }
+@media (pointer: coarse) {
+  .msg-x { opacity: .6; width: 40px; height: 40px; margin: -12px -12px -12px 0; font-size: 18px; }
+}
 
 .msg-body {
   margin-top: 2px;
@@ -1733,7 +1877,7 @@ a.list-row.is-you:hover, button.list-row.is-you:hover:not(:disabled) { backgroun
   transition: background .14s var(--ease), color .14s var(--ease);
 }
 .rules-jump a:hover { color: var(--fg); }
-.rules-jump a[aria-current='true'] { background: var(--stock-2); color: var(--fg); }
+.rules-jump a[aria-current='true'] { background: var(--lit); color: var(--fg); }
 
 /* The three questions people actually arrive with, answered above the
    document. A rulebook that opens at clause one makes everybody read to find
@@ -1819,7 +1963,7 @@ a.list-row.is-you:hover, button.list-row.is-you:hover:not(:disabled) { backgroun
     background: none;
     overflow: visible;
   }
-  .rules-jump a:hover, .rules-jump a[aria-current='true'] { background: var(--stock-2); color: var(--fg); }
+  .rules-jump a:hover, .rules-jump a[aria-current='true'] { background: var(--lit); color: var(--fg); }
   .rules-section { scroll-margin-top: calc(var(--rules-head) + var(--s-5)); }
   .rules-section:first-child { padding-top: 0; }
 }
@@ -1920,7 +2064,7 @@ a.list-row.is-you:hover, button.list-row.is-you:hover:not(:disabled) { backgroun
 .market-meta { flex-wrap: nowrap; overflow: hidden; }
 .market-meta > span { white-space: nowrap; }
 /* A caption that cannot fit whole says nothing useful cut in half. */
-@media (max-width: 359px) { .market-meta > .only-phone, .market-meta > .dropped-chip { display: none; } }
+@media (max-width: 359px) { .market-meta .only-phone, .market-meta > .dropped-chip { display: none; } }
 
 /* The season so far, one narrow cell per gameweek, headed by its number. The
    figures are tabular, so the columns line up down the list and a run of form
@@ -1933,7 +2077,7 @@ a.list-row.is-you:hover, button.list-row.is-you:hover:not(:disabled) { backgroun
 .gw-cell {
   width: 22px;
   text-align: right;
-  font-variant-numeric: tabular-nums lining;
+  font-variant-numeric: tabular-nums lining-nums;
   color: var(--fg-3);
 }
 /* A score worth having is the thing you are scanning for, so it is the only
@@ -1958,6 +2102,8 @@ a.list-row.is-you:hover, button.list-row.is-you:hover:not(:disabled) { backgroun
   padding-bottom: 9px;
   align-items: baseline;
 }
+/* The sentence wraps: who was dropped is half the news. */
+.feed-line { display: block; line-height: 1.4; overflow-wrap: anywhere; }
 .move-in  { color: var(--fg); font-weight: 600; }
 .move-out { color: var(--fg-3); }
 
@@ -2009,4 +2155,42 @@ button.rules-link {
 @media (max-width: 899px) {
   .only-phone { display: inline; }
   .only-wide { display: none !important; }
+}
+
+/* ------------------------------------------------------------- small phones ---
+   Declared last because every rule here overrides one above.
+   -------------------------------------------------------------------------- */
+
+/* A phone screen is short, so the gaps between sections close up. */
+@media (max-width: 640px) {
+  :root { --s-6: 28px; --s-7: 40px; }
+  .page-head-compact + .mt-32, .page-head-compact + .mt-40 { margin-top: var(--s-2); }
+}
+
+/* 320px: the first SE, and any phone with Display Zoom on. The form line goes
+   before the team name does. */
+@media (max-width: 359px) {
+  :root { --gut: 16px; }
+  .spark, .spark-gap, .spark-head { display: none; }
+  .seg button, .seg a { padding: 0 8px; font-size: 13px; }
+  .masthead-inner, .masthead-end { gap: var(--s-3); }
+  .list-row { gap: 9px; }
+}
+
+/* Held sideways a phone is 330 to 400px tall, and a full header and tab bar
+   would leave half of that. Both go to one line. */
+@media (max-height: 480px) and (max-width: 879px) and (orientation: landscape) {
+  :root {
+    --tabbar: calc(44px + env(safe-area-inset-bottom));
+    --head-h: calc(45px + env(safe-area-inset-top));
+  }
+  .masthead-inner { min-height: 44px; padding-top: 0; padding-bottom: 0; }
+  .tabbar a { flex-direction: row; gap: 7px; height: 44px; font-size: 13px; }
+  .tabbar .dot { position: static; margin: 0; }
+  .page-meta:not(.keep) { display: none; }
+  .page-head-compact { padding: var(--s-3) 0 var(--s-2); }
+  .sheet { max-height: calc(100dvh - 16px); }
+  .sheet-head { min-height: 48px; padding-top: 2px; padding-bottom: 2px; }
+  .sheet-foot { padding: 8px 20px; }
+  .toast-stack { bottom: calc(var(--tabbar) + var(--s-2)); }
 }
