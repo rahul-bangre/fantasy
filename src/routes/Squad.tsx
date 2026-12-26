@@ -4,7 +4,7 @@ import * as api from '../lib/api'
 import { useDragSwap } from '../lib/drag'
 import { useToast } from '../lib/toast'
 import { useLeague } from '../components/LeagueLayout'
-import { Eyebrow, GwStepper, IconChevron, IconLock, Kit, Loading, Notice, PageHead } from '../components/ui'
+import { Eyebrow, GwStepper, IconChevron, IconLock, Kit, Loading, Notice, PageHead, Sheet } from '../components/ui'
 import SquadPitch from '../components/SquadPitch'
 import PlayerSheet from '../components/PlayerSheet'
 import { useCrests } from '../lib/images'
@@ -26,6 +26,16 @@ export default function Squad () {
   const [squad, setSquad] = useState<SquadPlayer[] | null>(null)
   const [openId, setOpenId] = useState<number | null>(null)
   const [saving, setSaving] = useState(false)
+  // Whose squad: the list behind the team name. The standings ride along so
+  // choosing a squad is also a look at the table, but they are garnish — if
+  // they fail to load the list is still every team by name.
+  const [picking, setPicking] = useState(false)
+  const [standings, setStandings] = useState<Standing[]>([])
+  const [gwScores, setGwScores] = useState<{ member_id: string; gw: number; points: number }[]>([])
+  useEffect(() => {
+    api.getStandings(league.id).then(setStandings).catch(() => {})
+    api.getMemberScores(league.id).then(setGwScores).catch(() => {})
+  }, [league.id])
   // A gameweek that has kicked off keeps the shape it kicked off with, so this
   // decides whether a substitution may change the formation or only fill a
   // like-for-like slot. See 19_flex_formations.sql.
@@ -33,10 +43,6 @@ export default function Squad () {
 
   // Where this team sits in the league. A nicety beside the squad, so a failure
   // here just leaves the line out.
-  const [standings, setStandings] = useState<Standing[]>([])
-  useEffect(() => {
-    api.getStandings(league.id).then(setStandings).catch(() => {})
-  }, [league.id])
   const place = useMemo(() => {
     const mine = standings.find(s => s.member_id === viewing.id)
     if (!mine) return null
@@ -325,12 +331,37 @@ export default function Squad () {
   const who = isMine ? null : `Managed by ${viewing.profiles?.name ?? 'a manager'}`
   const editable = isMine && !frozen
 
+  // Every team, in table order once the table is in; you first until then.
+  const pickRows = useMemo(() => {
+    const rankOf = new Map(standings.map((r, i) => [r.member_id, i + 1]))
+    const totalOf = new Map(standings.map(r => [r.member_id, r.total_points]))
+    const gwOf = new Map(gwScores.filter(x => x.gw === gw).map(x => [x.member_id, x.points]))
+    return members
+      .map(m => ({ m, rank: rankOf.get(m.id), total: totalOf.get(m.id), gwPts: gwOf.get(m.id) }))
+      .sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99) ||
+        Number(b.m.id === me.id) - Number(a.m.id === me.id))
+  }, [members, standings, gwScores, gw, me.id])
+
   return (
     <div className="page">
       <div className="squad-grid">
         <div className="squad-head">
           <PageHead
-            title={viewing.team_name}
+            title={members.length > 1
+              // The name is the switch. A strip of every team under the header was
+              // a second sideways-scrolling track on a phone, with most of the
+              // names cut off; the heading already says whose squad this is, so
+              // it is the thing you press to change it.
+              ? <button type="button" className="title-pick" aria-haspopup="dialog"
+                  aria-label={`${viewing.team_name} — switch squad`}
+                  onClick={() => setPicking(true)}>
+                  {/* The chevron is set in the line, after the last word, so it
+                      stays with the name however the name wraps. */}
+                  <span className="title-pick-name">
+                    {viewing.team_name}{'\u00a0'}<IconChevron dir="down" size={13} />
+                  </span>
+                </button>
+              : viewing.team_name}
             meta={[who, place].filter(Boolean).join(' · ') || undefined}
             keepMeta
             aside={
@@ -525,7 +556,7 @@ export default function Squad () {
           )}
 
           {members.length > 1 && (
-            <div>
+            <div className="squad-tabs">
               <Eyebrow>Squads</Eyebrow>
               <div className="seg" role="group" aria-label="Whose squad">
                 {members.map(m => (
@@ -548,6 +579,44 @@ export default function Squad () {
         <div className="drag-ghost" style={{ left: drag.x, top: drag.y }} aria-hidden="true">
           {squad?.find(p => p.player_id === drag.id)?.web_name}
         </div>
+      )}
+
+      {picking && (
+        <Sheet title="Squads" onClose={() => setPicking(false)}>
+          <div className="pick-cols tiny muted" aria-hidden="true">
+            <span className="grow">Team</span>
+            <span className="pick-num">GW {gw}</span>
+            <span className="pick-num">Total</span>
+          </div>
+          <ul className="list">
+            {pickRows.map(r => (
+              <li key={r.m.id}>
+                <button
+                  className={`list-row pick-row-btn${r.m.id === viewing.id ? ' is-selected' : ''}`}
+                  aria-current={r.m.id === viewing.id ? 'true' : undefined}
+                  onClick={() => {
+                    setPicking(false)
+                    navigate(r.m.id === me.id
+                      ? `/l/${league.id}/team`
+                      : `/l/${league.id}/team/${r.m.id}`)
+                  }}>
+                  <span className="num pick-rank">{r.rank ?? '–'}</span>
+                  <span className="grow" style={{ minWidth: 0 }}>
+                    <span className="row" style={{ minWidth: 0 }}>
+                      <span className="name truncate">{r.m.team_name}</span>
+                      {r.m.id === me.id && <span className="you-tag">You</span>}
+                    </span>
+                    <span className="tiny muted truncate" style={{ display: 'block', marginTop: 2 }}>
+                      {r.m.profiles?.name ?? 'Manager'}
+                    </span>
+                  </span>
+                  <span className="num pick-num muted">{r.gwPts ?? '–'}</span>
+                  <span className="num pick-num pick-total">{r.total ?? '–'}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Sheet>
       )}
 
       {opened && (

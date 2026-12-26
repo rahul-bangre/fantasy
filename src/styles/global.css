@@ -399,7 +399,7 @@ a.eyebrow:hover, button.eyebrow:hover { color: var(--fg); }
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0;
-  vertical-align: 1px;
+  flex: none;
 }
 
 /* Desktop tabs share the header's one row: league, tabs, account. */
@@ -967,6 +967,11 @@ a.list-row.is-you:hover, button.list-row.is-you:hover:not(:disabled) { backgroun
   /* 16px or iOS zooms the page when the picker opens. */
   font-size: 16px;
 }
+/* The smallest iPhones: the score shares this row, so the track gives up a
+   little width before the two can touch. */
+@media (max-width: 360px) {
+  .gw-step > button { width: 36px; }
+}
 .gw-step-pick:focus-within { outline: 2px solid var(--uv-lift); outline-offset: 2px; }
 
 /* ------------------------------------------------------- draft needs ----
@@ -1075,6 +1080,10 @@ a.list-row.is-you:hover, button.list-row.is-you:hover:not(:disabled) { backgroun
   width: 100%;
   max-width: 520px;
   max-height: 88vh;
+  /* vh on an iPhone is the screen with Safari's bars hidden, so 88vh could
+     put the top of a tall sheet under the address bar. dvh is what is
+     actually visible. */
+  max-height: 88dvh;
   display: flex;
   flex-direction: column;
   background: var(--stock-2);
@@ -1319,6 +1328,59 @@ a.list-row.is-you:hover, button.list-row.is-you:hover:not(:disabled) { backgroun
 }
 .page-below {
   margin-top: 6px;
+}
+/* A heading you can press. It keeps the heading's type exactly — the chevron
+   is the only thing that says it opens — and takes a thumb-sized hit area out
+   of its own padding rather than out of the layout. */
+.title-pick {
+  display: block;
+  max-width: 100%;
+  /* Thumb-sized from padding, handed back as margin so the heading sits
+     where a plain one would. */
+  padding: 10px 0;
+  margin: -8px 0 -6px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* It wraps rather than truncates. A team name is the one piece of text on
+   this screen its owner wrote, and "MUHAREMOVIĆ APPR…" is not what they
+   called it. */
+.title-pick-name { display: block; overflow-wrap: anywhere; text-wrap: balance; }
+.title-pick svg { display: inline-block; vertical-align: -1px; color: var(--uv-lift); }
+.title-pick:hover svg, .title-pick:active svg { color: var(--fg); }
+
+/* The strip of every squad is a desktop convenience: one click instead of
+   two, and room for six names. On a phone the heading does the job. */
+@media (max-width: 879px) { .squad-tabs { display: none; } }
+
+/* The squad list in its sheet: a small league table you can press. */
+.pick-cols {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 0 var(--s-4) 8px 50px;
+  font-weight: 600;
+}
+.pick-row-btn { min-height: 60px; }
+.pick-rank { flex: none; width: 26px; color: var(--fg-3); font-weight: 700; }
+.pick-num { flex: none; width: 48px; text-align: right; }
+.pick-total { font-weight: 700; color: var(--fg); }
+.you-tag {
+  margin-left: 8px;
+  padding: 1px 6px;
+  border: 1px solid var(--uv-line);
+  border-radius: var(--r-sm);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--uv-lift);
+  vertical-align: 1px;
 }
 .page-meta {
   margin-top: 4px;
