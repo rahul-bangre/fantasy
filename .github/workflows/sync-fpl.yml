@@ -1,32 +1,64 @@
 name: Sync FPL data
 
+# GitHub's scheduler is best-effort, and for a quiet repository that turns out
+# to mean a `*/20` cron actually starting every three to twenty hours. So the
+# schedule is no longer what keeps points fresh — it is only what starts things.
+#
+# A scheduled run syncs, then *stays*: `--watch` keeps pulling every 3 minutes
+# while a match is in play and every 20 on the way to kickoff, and exits once
+# no match is within twelve hours. If it runs out of time with football still
+# to come it dispatches its own successor, so a matchday is covered end to end
+# however rarely the schedule fires.
+
 on:
   schedule:
-    # Every 20 minutes — fast enough that live gameweek points and kickoff
-    # locks stay fresh, cheap enough to sit inside the free Actions tier.
-    - cron: '*/20 * * * *'
+    # Off the hour on purpose: :00 is when everyone's cron fires and when
+    # GitHub drops the most runs.
+    - cron: '7,27,47 * * * *'
     # Once a week, also backfill previous-season totals for new arrivals.
     - cron: '17 4 * * 2'
   workflow_dispatch:
     inputs:
       mode:
-        description: 'normal | full | history'
+        description: 'normal (one sync, now) | full | history | watch'
         default: 'normal'
         type: choice
-        options: [normal, full, history]
+        options: [normal, full, history, watch]
 
-concurrency:
-  group: sync-fpl
-  cancel-in-progress: false
+permissions:
+  contents: read
+  # To see whether a watcher is already running, and to dispatch the next one.
+  actions: write
+
+env:
+  WEEKLY: ${{ github.event.schedule == '17 4 * * 2' }}
 
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The watch budget is 300 minutes; the rest is setup and slack.
+    timeout-minutes: 330
     steps:
+      # A scheduled run that finds a watcher already at work has nothing to
+      # add. Manual runs and hand-offs always go ahead.
+      - name: Already being watched?
+        id: gate
+        if: github.event_name == 'schedule' && env.WEEKLY != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          others=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/sync-fpl.yml/runs?status=in_progress&per_page=20" \
+            --jq "[.workflow_runs[] | select(.id != $GITHUB_RUN_ID)] | length" || echo 0)
+          if [ "${others:-0}" -gt 0 ]; then
+            echo "Another sync run is in progress — leaving it to that one."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/checkout@v4
+        if: steps.gate.outputs.skip != 'true'
 
       - uses: actions/setup-node@v4
+        if: steps.gate.outputs.skip != 'true'
         with:
           # 22+, not 20: supabase-js reaches for a native WebSocket at import
           # time and Node 20 doesn't have one.
@@ -34,22 +66,41 @@ jobs:
           cache: npm
 
       - run: npm ci
+        if: steps.gate.outputs.skip != 'true'
 
       - name: Choose flags
         id: flags
+        if: steps.gate.outputs.skip != 'true'
+        env:
+          MODE: ${{ inputs.mode }}
         run: |
-          if [ "${{ github.event.schedule }}" = "17 4 * * 2" ]; then
+          if [ "$WEEKLY" = "true" ]; then
             echo "args=--full --history" >> "$GITHUB_OUTPUT"
-          elif [ "${{ inputs.mode }}" = "full" ]; then
+          elif [ "$MODE" = "full" ]; then
             echo "args=--full" >> "$GITHUB_OUTPUT"
-          elif [ "${{ inputs.mode }}" = "history" ]; then
+          elif [ "$MODE" = "history" ]; then
             echo "args=--full --history" >> "$GITHUB_OUTPUT"
+          elif [ "$MODE" = "watch" ] || [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            echo "args=--watch" >> "$GITHUB_OUTPUT"
           else
             echo "args=" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Sync
+        id: sync
+        if: steps.gate.outputs.skip != 'true'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SYNC_BUDGET_MINUTES: 300
         run: node scripts/sync-fpl.mjs ${{ steps.flags.outputs.args }}
+
+      # A workflow_dispatch is one of the few events GITHUB_TOKEN is allowed to
+      # raise, which is what lets the watch outlive a single job.
+      - name: Hand off to the next watcher
+        if: steps.sync.outputs.handoff == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/sync-fpl.yml/dispatches" \
+            -f ref="$GITHUB_REF_NAME" -f 'inputs[mode]=watch'
