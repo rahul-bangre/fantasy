@@ -198,12 +198,9 @@ export const ensureLineup = (memberId: string, gw: number) =>
   rpc('ensure_lineup', { p_member: memberId, p_gw: gw })
 
 /**
- * Has a ball been kicked in this gameweek? A gameweek under way keeps the
- * shape it kicked off with, so the squad screen has to know before it offers a
- * substitution that would change the formation. Asked of the server rather
- * than inferred from kick-off times in the squad: a gameweek can be under way
- * with none of your own players in it, and guessing would have the screen
- * offering a swap the server then refuses.
+ * Has a ball been kicked in this gameweek? Asked of the server rather than
+ * inferred from kick-off times in the squad: a gameweek can be under way with
+ * none of your own players in it.
  */
 export const gwStarted = (gw: number) =>
   rpc('gw_started', { p_gw: gw }) as unknown as Promise<boolean>

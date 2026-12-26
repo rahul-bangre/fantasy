@@ -21,12 +21,6 @@ const JUST_DROPPED_MS = 72 * 3600 * 1000
 /** How many past gameweeks the market list shows per player. */
 const RECENT_GWS = 5
 
-/** "Timber", "Timber or Raya", "Timber, Raya or Doku". */
-const joinNames = (names: string[]) =>
-  names.length <= 1
-    ? names.join('')
-    : `${names.slice(0, -1).join(', ')} or ${names[names.length - 1]}`
-
 export default function Players () {
   const { league, me, gameweeks, currentGw, nextGw, refresh } = useLeague()
   const { toast, fail } = useToast()
@@ -48,13 +42,13 @@ export default function Players () {
   const [busy, setBusy] = useState(false)
   const asideRef = useRef<HTMLElement | null>(null)
 
-  // The gameweek a signing would land in, and so the squad worth showing: if
-  // this week is already being played, the shape you are editing is next week's.
-  const swapGw = useMemo(
-    () => (gameweeks.some(g => g.id === currentGw && Date.parse(g.deadline) < Date.now())
-      ? nextGw : currentGw),
-    [gameweeks, currentGw, nextGw])
-
+  // The gameweek a signing lands in, and so the squad worth showing: the first
+  // whose deadline has not passed, whoever is signed and whoever is dropped.
+  // Read off the deadlines rather than FPL's flags because that is what
+  // add_drop() does; see next_gw() in 21_midweek_lineups.sql.
+  const signGw = useMemo(
+    () => gameweeks.find(g => Date.parse(g.deadline) > Date.now())?.id ?? nextGw,
+    [gameweeks, nextGw])
 
   // The gameweeks the Recent column shows: the most recent few that have been
   // scored, oldest first so the row reads left to right like a form guide.
@@ -71,7 +65,7 @@ export default function Players () {
     const [ps, ms, sq, hist] = await Promise.all([
       api.getLeaguePlayers(league.id),
       api.getFreeAgentMoves(league.id, 25).catch(() => [] as Move[]),
-      api.getSquad(me.id, swapGw).catch(() => null),
+      api.getSquad(me.id, signGw).catch(() => null),
       recentGws.length
         ? api.getPlayerRecentPoints(recentGws[0], recentGws[recentGws.length - 1])
             .catch(() => ({} as Record<string, (number | null)[]>))
@@ -90,7 +84,7 @@ export default function Players () {
       grid.set(Number(id), row)
     }
     setHistory(grid)
-  }, [league.id, me.id, swapGw, recentGws])
+  }, [league.id, me.id, signGw, recentGws])
 
   useEffect(() => { load().catch(fail) }, [load, fail])
 
@@ -210,55 +204,8 @@ export default function Players () {
   const dropped = useMemo(
     () => mine.find(p => p.id === dropId) ?? null, [mine, dropId])
 
-  // Whether the live gameweek has been played, and whether it is over.
-  //
-  // Not "is anyone locked", which was the first version and fails at exactly
-  // the wrong moment: the lock releases when a gameweek is confirmed, so from
-  // Monday night to Friday every player reads unlocked and this said the week
-  // had not started. A deadline that has passed is the honest test.
-  const liveGw = useMemo(() => gameweeks.find(g => g.id === currentGw), [gameweeks, currentGw])
-  const weekUnderway = !!liveGw && Date.parse(liveGw.deadline) < Date.now()
-  const weekOver = !!liveGw?.finished
-
-  /**
-   * Which gameweek a signing would land on, mirroring add_drop(). A locked
-   * player is no longer unsignable — he just isn't yours until next week — so
-   * the interface has to say which week it is buying, every time.
-   */
-  const landsOn = useCallback((add: LeaguePlayer, drop: LeaguePlayer | undefined) => {
-    if (!weekUnderway) return currentGw
-    if (!drop) return nextGw
-    // Once the gameweek is confirmed, everyone who had a fixture has played it
-    // — the like-for-like exception cannot apply to any of them, whatever the
-    // lock flag currently says.
-    if (weekOver) return nextGw
-    return add.position === drop.position && !add.locked && !drop.locked ? currentGw : nextGw
-  }, [weekUnderway, weekOver, currentGw, nextGw])
-
-  /**
-   * Which of the legal drops would still land on the gameweek being played.
-   *
-   * Every droppable player is drawn identically, and once a week is under way
-   * the drops divide into two kinds that look exactly alike: the man whose own
-   * match has yet to kick off, who buys you this gameweek, and everyone else,
-   * who buys you the next one. That is frequently the difference between a
-   * signing that covers a blank and one that does nothing for six days, and
-   * the screen knew it before you clicked and didn't say.
-   *
-   * Empty when the week hasn't started — then every drop lands now and a mark
-   * on all of them says nothing.
-   */
-  const landsNow = useMemo(() => {
-    if (!signing || !weekUnderway) return new Set<number>()
-    return new Set(mine
-      .filter(p => droppable.has(p.id) && landsOn(signing, p) === currentGw)
-      .map(p => p.id))
-  }, [signing, weekUnderway, mine, droppable, landsOn, currentGw])
-
-  // Named, because "one of your defenders" is not a thing anyone can act on.
-  const landsNowNames = useMemo(
-    () => mine.filter(p => landsNow.has(p.id)).map(p => p.web_name),
-    [mine, landsNow])
+  // Is there a gameweek being played that a signing will not touch?
+  const weekUnderway = signGw > currentGw
 
   /**
    * Start a swap. On a phone the pitch is below the list rather than beside it,
@@ -296,8 +243,8 @@ export default function Players () {
         title="Players"
         meta={<>
           Free agency is first come, first served. Sign a player and you drop one,
-          leaving a legal squad. Once a gameweek has started, signings are for the
-          next one. <Link className="rules-link" to="/rules#market">Signing rules</Link>
+          leaving a legal squad. Once a gameweek’s deadline has passed, signings
+          are for the next one. <Link className="rules-link" to="/rules#market">Signing rules</Link>
         </>}
         aside={
           <span className="small muted" style={{ flex: 'none', paddingTop: 6 }}>{freeCount} free agents</span>
@@ -393,7 +340,7 @@ export default function Players () {
                         )}
                         {/* Icon alone: this line clips rather than wraps, and
                             a padlock on a row you cannot press says it. */}
-                        {p.locked && <span className="locked" title={`Already played this gameweek — signing him now puts him in your squad from GW${nextGw}`}><IconLock /></span>}
+                        {p.locked && <span className="locked" title={`Already played this gameweek — signing him now puts him in your squad from GW${signGw}`}><IconLock /></span>}
                       </span>
                     </span>
                     <span className="fixture only-wide" style={{ width: 62 }}>
@@ -478,8 +425,7 @@ export default function Players () {
                     onSelect: setDropId,
                     selected: dropId,
                     canSwap: id => droppable.has(id),
-                    dim: id => !droppable.has(id),
-                    note: id => landsNow.has(id) ? `GW${currentGw}` : undefined
+                    dim: id => !droppable.has(id)
                   }
                 : {})} />
           </div>
@@ -489,24 +435,11 @@ export default function Players () {
               <p className="tiny muted" style={{ margin: 0 }}>
                 {dropped
                   ? <><b>{signing.web_name}</b> in, <b>{dropped.web_name}</b> out
-                      {landsOn(signing, dropped) === currentGw
-                        ? <> · from GW{currentGw}</>
-                        : <> · from GW{nextGw}, this week’s XI is untouched
-                            {/* The alternative, by name. This is the sentence
-                                whose absence cost a gameweek: the swap was
-                                legal, it just wasn't the one that bought this
-                                week, and the other one was two taps away. */}
-                            {landsNowNames.length > 0 && <>
-                              {' — drop '}<b>{joinNames(landsNowNames)}</b>
-                              {' instead and he plays in GW'}{currentGw}</>}</>}</>
+                      {' '}· from GW{signGw}
+                      {weekUnderway && <>, your GW{currentGw} squad is untouched</>}</>
                   : <>Tap anyone still lit to make room. The greyed-out players would
                       leave you below the 2/5/5/3 minimum somewhere.
-                      {weekUnderway && (landsNowNames.length > 0
-                        ? <> Only <b>{joinNames(landsNowNames)}</b>{' '}
-                            {landsNowNames.length === 1 ? 'still buys' : 'still buy'} him for
-                            GW{currentGw} — every other drop is for GW{nextGw}.</>
-                        : <> Every match this week has kicked off, so whoever you drop,
-                            he is yours from GW{nextGw}.</>)}</>}
+                      {weekUnderway && <> Whoever you drop, he is yours from GW{signGw}.</>}</>}
               </p>
               <div className="row gap-8" style={{ marginTop: 10 }}>
                 <button className="btn ghost" onClick={() => { setSigning(null); setDropId(null) }}>

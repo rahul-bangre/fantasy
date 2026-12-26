@@ -36,10 +36,9 @@ export default function Squad () {
     api.getStandings(league.id).then(setStandings).catch(() => {})
     api.getMemberScores(league.id).then(setGwScores).catch(() => {})
   }, [league.id])
-  // A gameweek that has kicked off keeps the shape it kicked off with, so this
-  // decides whether a substitution may change the formation or only fill a
-  // like-for-like slot. See 19_flex_formations.sql.
-  const [frozen, setFrozen] = useState(false)
+  // Has a ball been kicked in this gameweek? Players lock one at a time after
+  // that, so it only decides what the notes under the squad say.
+  const [started, setStarted] = useState(false)
 
   // Where this team sits in the league. A nicety beside the squad, so a failure
   // here just leaves the line out.
@@ -57,10 +56,10 @@ export default function Squad () {
     // ensure_lineup is idempotent; calling it here means a squad always has a
     // lineup to show, even for a gameweek nobody has opened yet.
     if (isMine) await api.ensureLineup(viewing.id, gw).catch(() => {})
-    const [rows, started] = await Promise.all([
+    const [rows, under] = await Promise.all([
       api.getSquad(viewing.id, gw), api.gwStarted(gw)])
     setSquad(rows)
-    setFrozen(started)
+    setStarted(under)
   }, [viewing.id, gw, isMine])
 
   useEffect(() => { setSquad(null); setOpenId(null); load().catch(fail) }, [load, fail])
@@ -90,9 +89,8 @@ export default function Squad () {
   const subCount = useMemo(
     () => (squad ?? []).filter(p => p.subbed_in).length, [squad])
   const problem = squad ? xiProblem(starters) : null
-  // Over, as opposed to merely begun. Both are frozen, but only one of them
-  // still has football left to swap a player into.
-  const played = gw < currentGw
+  // Over, as opposed to merely begun: no football left to change the lineup for.
+  const played = gw < currentGw || !!gameweeks.find(g => g.id === gw)?.finished
 
   async function persist (next: SquadPlayer[]) {
     const nextStarters = next.filter(p => p.lineup_status === 'starter')
@@ -109,14 +107,14 @@ export default function Squad () {
   }
 
   /**
-   * Can this substitute come on for that starter? Same position always can, and
-   * that is the only swap a gameweek already under way accepts: it keeps the
-   * shape it kicked off with. Otherwise the formation it would leave has to be
-   * one you are allowed to field.
+   * Can this substitute come on for that starter? Same position always can.
+   * Otherwise the formation it would leave has to be one you are allowed to
+   * field. That holds during a gameweek too, for anyone yet to kick off, but a
+   * gameweek that is over keeps its shape.
    */
   const canSub = useCallback((starter: SquadPlayer, sub: SquadPlayer) =>
     starter.position === sub.position ||
-    (!frozen && canSubIn(xi, starter.position, sub.position)), [frozen, xi])
+    (!played && canSubIn(xi, starter.position, sub.position)), [played, xi])
 
   /**
    * The eleven this squad would field in a given shape, or null if it can't
@@ -329,7 +327,7 @@ export default function Squad () {
   }, [gameweeks, firstGw, currentGw, nextGw])
 
   const who = isMine ? null : `Managed by ${viewing.profiles?.name ?? 'a manager'}`
-  const editable = isMine && !frozen
+  const editable = isMine && !played
 
   // Every team, in table order once the table is in; you first until then.
   const pickRows = useMemo(() => {
@@ -532,11 +530,10 @@ export default function Squad () {
                         gameweek {nextGw}
                       </button>.
                     </Notice>
-                  : frozen
+                  : started
                     ? <Notice>
-                        Gameweek {gw} has kicked off, so it keeps its {formationLabel(xi)}.
-                        Like-for-like swaps still go through until each player’s own
-                        match starts; change shape in a gameweek that hasn’t begun.{' '}
+                        Gameweek {gw} has kicked off. You can still change players and
+                        formation, using anyone whose own match hasn’t started.{' '}
                         <Link className="rules-link" to="/rules#lineups">How locking works</Link>
                       </Notice>
                     : <Notice>
@@ -549,7 +546,7 @@ export default function Squad () {
               <p className="tiny muted">
                 If a starter doesn’t play, the first eligible substitute in this order
                 takes his place automatically, once that starter’s match is over.
-                {frozen && ' A substitute whose own match has started keeps his place'
+                {started && ' A substitute whose own match has started keeps his place'
                   + ' in the order.'}
               </p>
             </>
