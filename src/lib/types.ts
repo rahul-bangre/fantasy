@@ -111,9 +111,8 @@ export const FORMATIONS: PosCount[] = (() => {
 })()
 
 /**
- * Can this bench player take that starter's place? Same position always can —
- * it cannot change the shape, which is why it is also the only swap a gameweek
- * already under way will accept. Across positions, the man going out has to
+ * Can this bench player take that starter's place? Same position always can,
+ * because it cannot change the shape. Across positions, the man going out has to
  * leave his position above its floor and the man coming on has to find his
  * below its ceiling. The server asks the same question in set_lineup() and,
  * for automatic substitutions, in member_gw_subs().

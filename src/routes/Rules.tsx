@@ -137,7 +137,7 @@ const SECTIONS: Section[] = [
       no(<><b>Bench order locks the same way.</b> Your order decides who covers a blank, so it’s part of the lineup: a substitute whose own match has kicked off keeps his place in it. Two who are both still to play can be reordered right up to their kickoffs — neither of them can come on yet, so nothing is settled by it.</>),
       { text: <><b>No transfer costs, no limit on edits.</b> Rearranging your XI is free and unlimited.</>, tone: 'yes' },
       { text: <><b>Your formation is as free as your selection,</b> right up to kickoff — 4-4-2 on Friday and 3-5-2 on Saturday morning costs nothing.</>, tone: 'yes' },
-      no(<><b>But a gameweek that has kicked off keeps the shape it kicked off with.</b> Once a ball has been kicked, that week’s swaps are like-for-like — a defender for a defender. The next gameweek is untouched and still free to reshape.</>),
+      { text: <><b>You can change formation during a gameweek too,</b> as long as nobody who has kicked off has to move. The more of your players have started, the fewer shapes are left to pick.</> },
       { text: <><b>Your lineup carries forward.</b> Each new gameweek starts as a copy of the last one, formation and all, so you only touch it if you want something changed.</> },
       { text: <><b>Gaps fill themselves, in the shape you chose.</b> If a player leaves your squad his slot goes to the best-ranked eligible player you own at <i>his</i> position — drop a starting defender out of a 3-5-2 and you are still playing 3-5-2.</> }
     ],
@@ -182,9 +182,9 @@ const SECTIONS: Section[] = [
       { text: <><b>Every signing is a swap.</b> You always hold sixteen players, so signing one means dropping one in the same move.</> },
       { text: <><b>Not like-for-like.</b> Sign a midfielder and drop a forward if you want — what matters is the squad you are left holding, not the two names in the move.</>, tone: 'yes' },
       no(<><b>But it must leave you legal.</b> If your flex is already spent on a fourth forward, signing a midfielder means dropping a midfielder or that forward. Dropping a defender would leave you four, and is refused.</>),
-      { text: <><b>You can sign anyone, whenever.</b> A player who has already kicked off isn’t off limits — he simply joins your squad next gameweek rather than this one.</>, tone: 'yes' },
-      { text: <><b>A gameweek keeps the XI it kicked off with.</b> Drop a man who has already played and his points stay yours; he was yours when he earned them. He’s a free agent immediately, and whoever signs him also only has him from next week, so nobody scores twice off one player.</> },
-      { text: <><b>The exception is a like-for-like swap of two players who haven’t played.</b> That one slots straight into this week’s XI — the shape doesn’t move, so nothing has to be recalculated. Your injured Sunday striker can still be replaced on Saturday night.</> },
+      { text: <><b>You can sign anyone, whenever.</b> A player who has already kicked off isn’t off limits.</>, tone: 'yes' },
+      no(<><b>Every signing starts with the next gameweek whose deadline hasn’t passed.</b> Once this week’s deadline has gone, he joins you next week, even if neither he nor the player you drop has kicked off.</>),
+      { text: <><b>A gameweek keeps the squad it kicked off with.</b> Drop a man during a gameweek and he stays yours until it ends, points and all. He’s a free agent immediately, but whoever signs him also only has him from next week, so nobody scores twice off one player.</> },
       { text: <><b>The new player inherits the dropped player’s slot</b> — starter or bench, same place in your lineup. Where the two play different positions the XI is re-formed around him, so the eleven stay a shape you are allowed to play.</> },
       { text: <><b>The player you drop is a free agent immediately,</b> and anyone can sign him.</> }
     ]
@@ -233,7 +233,7 @@ const SECTIONS: Section[] = [
       { text: <><b>Your gameweek score is your starting XI</b>, added up after automatic substitutions.</> },
       { text: <><b>Bench points never count</b> unless a substitute is brought on by the rule above.</> },
       { text: <><b>Your season total runs from your league’s first scoring gameweek</b> — the one after the draft — to gameweek 38.</> },
-      { text: <><b>Live scores refresh every twenty minutes</b> while matches are on, and settle once FPL confirms the gameweek, bonus points included.</> },
+      { text: <><b>Live scores refresh about every three minutes</b> while matches are on, and settle once FPL confirms the gameweek, bonus points included.</> },
       { text: <><b>The table is total points, highest first.</b> No head-to-head fixtures, no wins or draws, no playoffs — one season-long league table.</> },
       { text: <><b>The season closes</b> when the final gameweek is finished.</> }
     ]
@@ -279,7 +279,7 @@ const ANSWERS: Array<{ q: string; a: string; to: string }> = [
   },
   {
     q: 'Can I sign anyone I like?',
-    a: 'Anyone nobody owns, even mid-gameweek. If he has played already he joins you next week.',
+    a: 'Anyone nobody owns, even mid-gameweek. Once this week’s deadline has passed, he joins you next week.',
     to: 'market'
   }
 ]
